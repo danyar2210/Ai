@@ -1,47 +1,73 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080b14"><title>NOVA AI</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>
-:root{color-scheme:dark;--bg:#080b14;--line:#25344b;--muted:#93a4bd;--text:#edf4ff;--accent:#8b7cff;--glow:rgba(139,124,255,.22)}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif}
-body{min-height:100vh;padding:28px 18px;background:radial-gradient(ellipse at 12% 0%,rgba(53,213,197,.10),transparent 30%),radial-gradient(ellipse at 88% 0%,rgba(139,124,255,.16),transparent 34%),linear-gradient(180deg,#0b1020,#080b14 65%)}
-button,textarea{font:inherit}button{cursor:pointer}.ai-page{min-height:calc(100vh - 56px);max-width:1120px;margin:auto;display:flex;flex-direction:column}
-.ai-hero{display:flex;align-items:center;gap:17px;margin:0 0 20px;padding:18px 22px;border:1px solid rgba(139,124,255,.25);border-radius:24px;background:linear-gradient(120deg,rgba(18,29,48,.94),rgba(17,19,39,.88));box-shadow:0 18px 60px #0005;backdrop-filter:blur(16px)}
-.ai-mark{width:58px;height:58px;flex:0 0 58px;display:grid;place-items:center;border-radius:19px;background:linear-gradient(145deg,#a69aff,#6254d9 60%,#35bfb7);font-size:29px;color:white;box-shadow:0 10px 28px var(--glow)}
-.ai-brand{flex:1;min-width:0}.ai-eyebrow{font-size:10px;letter-spacing:3px;color:#a99eff;display:inline-block;font-weight:800}.ai-hero h1{font-size:24px;letter-spacing:-.6px;margin:3px 0 4px}.ai-hero p{font-size:12px;color:var(--muted);margin:0}
-.ai-lang{border:1px solid #465278;border-radius:12px;padding:9px 13px;background:#1a2340;color:#e9eaff;font-weight:700;font-size:12px;transition:.2s}.ai-lang:hover{border-color:var(--accent);background:#262d52}
-.ai-chat-shell{height:min(76vh,820px);min-height:510px;display:flex;flex-direction:column;overflow:hidden;border:1px solid #273650;border-radius:24px;background:linear-gradient(155deg,rgba(17,26,44,.97),rgba(12,17,30,.98));box-shadow:0 24px 80px #0008}
-.ai-chat-top{min-height:70px;flex:0 0 70px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #24324a;background:rgba(18,27,45,.75)}
-.ai-chat-top strong,.ai-chat-top small{display:block}.ai-chat-top strong{font-size:14px}.ai-chat-top small{font-size:11px;color:var(--muted);margin-top:4px}
-.ai-new-chat,.tool-btn{border:1px solid #354763;border-radius:12px;background:#18243a;padding:9px 13px;color:#dce7ff;font-size:12px;transition:all .2s}.ai-new-chat:hover,.tool-btn:hover{border-color:#8175f5;background:#242d4c;transform:translateY(-1px)}
-.ai-messages{flex:1;overflow:auto;padding:24px;display:flex;flex-direction:column;gap:16px;scroll-behavior:smooth}
-.ai-welcome{margin:auto;text-align:center;color:#cbd6e8;max-width:420px;padding:20px}.ai-welcome>span{display:grid;place-items:center;width:66px;height:66px;margin:0 auto 16px;border-radius:22px;background:linear-gradient(145deg,#302b62,#183e4c);color:#c3baff;font-size:30px;box-shadow:0 12px 35px #6c5ce733}.ai-welcome h2{font-size:20px;color:#f4f6ff;margin:0 0 8px}.ai-welcome p{font-size:12px;margin:0;color:#94a6c1}
+<html lang="en" dir="ltr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080b14"><title>AI Assistant</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>
+:root{color-scheme:dark;--bg:#090b12;--panel:#111622;--line:#273044;--muted:#8e9bb0;--text:#edf1f8;--violet:#8e82ff;--cyan:#5bd7d0}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Inter,"Segoe UI",Arial,sans-serif}
+body{min-height:100vh;padding:22px 18px;background:radial-gradient(ellipse at 50% -20%,rgba(117,104,255,.20),transparent 45%),radial-gradient(ellipse at 100% 100%,rgba(55,185,180,.08),transparent 35%),#090b12}
+button,textarea{font:inherit}button{cursor:pointer}
+.ai-page{min-height:calc(100vh - 44px);max-width:1080px;margin:auto;display:flex;flex-direction:column}
+.ai-hero{display:flex;align-items:center;gap:14px;margin:0 0 16px;padding:11px 14px;border:1px solid rgba(142,130,255,.15);border-radius:18px;background:rgba(18,23,36,.72);box-shadow:0 12px 38px #0004;backdrop-filter:blur(18px)}
+.ai-mark{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,#a99fff,#5d55bd 65%,#358f9d);font-size:23px;color:white;box-shadow:0 7px 24px #8074ff33}
+.ai-brand{flex:1;min-width:0}.ai-eyebrow{display:none}.ai-hero h1{display:none}.ai-hero p{font-size:12px;color:#aab5c8;margin:0}
+.ai-lang{border:1px solid #38445e;border-radius:11px;padding:8px 13px;background:#171f31;color:#e6e9ff;font-weight:650;font-size:12px;transition:.2s}
+.ai-lang:hover{border-color:#9287ff;background:#222a42}
+.ai-chat-shell{height:min(78vh,840px);min-height:500px;display:flex;flex-direction:column;overflow:hidden;border:1px solid #293349;border-radius:22px;background:linear-gradient(155deg,rgba(19,25,39,.97),rgba(13,17,27,.98));box-shadow:0 26px 90px #0008}
+.ai-chat-top{min-height:64px;flex:0 0 64px;padding:0 19px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #252f43;background:rgba(19,26,41,.7)}
+.ai-chat-top strong,.ai-chat-top small{display:block}.ai-chat-top strong{font-size:13px;font-weight:650}.ai-chat-top small{font-size:10px;color:var(--muted);margin-top:4px}
+.ai-new-chat,.tool-btn{border:1px solid #35415a;border-radius:11px;background:#182235;padding:9px 12px;color:#dce5f6;font-size:11px;transition:all .2s}
+.ai-new-chat:hover,.tool-btn:hover{border-color:#8277ed;background:#222a43;transform:translateY(-1px)}
+.ai-messages{flex:1;overflow:auto;padding:24px;display:flex;flex-direction:column;gap:15px;scroll-behavior:smooth}
+.ai-welcome{margin:auto;text-align:center;color:#cbd4e4;max-width:440px;padding:22px}
+.ai-welcome>span{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 17px;border-radius:21px;background:linear-gradient(145deg,#292a52,#193e49);color:#c8c0ff;font-size:29px;box-shadow:0 12px 38px #776cff26}
+.ai-welcome h2{font-size:21px;font-weight:650;letter-spacing:-.4px;color:#f3f5fb;margin:0 0 9px}
+.ai-welcome p{font-size:12px;line-height:1.8;margin:0;color:#94a2b8}
 .ai-message{max-width:min(86%,780px);padding:13px 16px;border-radius:17px;font-size:13px;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere}
-.ai-message.user{align-self:flex-end;background:linear-gradient(135deg,#6258c9,#3f479d);color:#fff;border:1px solid #8279ed;border-bottom-right-radius:5px;box-shadow:0 8px 24px #5148b52b}
-.ai-message.assistant{align-self:flex-start;background:#172338;border:1px solid #2a3b55;color:#e8f0fc;border-bottom-left-radius:5px}.ai-message.error{border-color:#9c4a60;color:#ffc1cc;background:#2b1c2a}
-.ai-typing{align-self:flex-start;color:#a99eff;font-size:12px;padding:6px 12px}
-.ai-composer{display:flex;align-items:flex-end;gap:10px;padding:14px 14px 10px;border-top:1px solid #24324a;background:#101a2b}
-.ai-composer textarea{flex:1;resize:vertical;max-height:150px;min-height:48px;padding:13px 15px;border:1px solid #34445f;border-radius:15px;background:#0d1626;color:#f5f7ff;outline:none;line-height:1.65;font-size:13px;transition:.2s}
-.ai-composer textarea:focus{border-color:#8c80ff;box-shadow:0 0 0 3px #8b7cff20}.ai-composer textarea::placeholder{color:#71839e}
-.ai-send{width:48px;height:48px;flex:0 0 48px;border:0;border-radius:15px;background:linear-gradient(140deg,#9a8cff,#6356d9 65%,#328fba);font-size:21px;color:#fff;box-shadow:0 7px 22px #7469e044;transition:.2s}.ai-send:hover{transform:translateY(-2px);filter:brightness(1.12)}
-.ai-send:disabled,.tool-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
-.ai-tools,.ai-attachment-list{display:flex;gap:8px;flex-wrap:wrap;padding:2px 14px 12px;background:#101a2b}
-.ai-tools .tool-btn{font-size:11px;padding:8px 11px}.ai-attachment-list{padding-bottom:9px}.ai-file-chip{font-size:10px;color:#d9d4ff;background:#26264b;border:1px solid #4d4a84;padding:6px 9px;border-radius:10px;cursor:pointer}
-.ai-footnote{text-align:center;padding:0 10px 12px;color:#6f819d;font-size:10px}
+.ai-message.user{align-self:flex-end;background:linear-gradient(135deg,#635ab4,#414d80);color:#fff;border:1px solid #7770c5;border-bottom-right-radius:5px;box-shadow:0 8px 24px #5148b522}
+.ai-message.assistant{align-self:flex-start;background:#182233;border:1px solid #2d3a51;color:#e9eff8;border-bottom-left-radius:5px}
+.ai-message.error{border-color:#9c4a60;color:#ffc1cc;background:#2b1c2a}
+.ai-typing{align-self:flex-start;color:#aaa0ff;font-size:12px;padding:6px 12px}
+.ai-composer{display:flex;align-items:flex-end;gap:9px;padding:13px 13px 9px;border-top:1px solid #252f43;background:#111a29}
+.ai-composer textarea{flex:1;resize:vertical;max-height:145px;min-height:48px;padding:13px 15px;border:1px solid #34425a;border-radius:15px;background:#0c1421;color:#f4f6fb;outline:none;line-height:1.7;font-size:13px;transition:.2s}
+.ai-composer textarea:focus{border-color:#8d82ff;box-shadow:0 0 0 3px #8b7cff1b}.ai-composer textarea::placeholder{color:#77869d}
+.ai-send{width:48px;height:48px;flex:0 0 48px;border:0;border-radius:15px;background:linear-gradient(140deg,#9c91ff,#625bd0 65%,#3d9da4);font-size:21px;color:#fff;box-shadow:0 7px 22px #7469e033;transition:.2s}
+.ai-send:hover{transform:translateY(-2px);filter:brightness(1.1)}.ai-send:disabled,.tool-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.ai-tools,.ai-attachment-list{display:flex;gap:8px;flex-wrap:wrap;padding:2px 13px 11px;background:#111a29}
+.ai-tools .tool-btn{font-size:10px;padding:8px 11px}.ai-attachment-list{padding-bottom:9px}
+.ai-file-chip{font-size:10px;color:#dedaff;background:#252747;border:1px solid #4b4d7c;padding:6px 9px;border-radius:9px;cursor:pointer}
+.ai-footnote{text-align:center;padding:0 10px 12px;color:#718097;font-size:9px}
 .ai-code{direction:ltr;text-align:left;background:#080e19;border:1px solid #354866;border-radius:12px;margin:10px 0 4px;overflow:hidden}
 .ai-code-head{display:flex;justify-content:space-between;align-items:center;padding:8px 11px;background:#17243a;color:#b9b0ff;font:11px "Segoe UI",Arial}
 .ai-code pre{margin:0;padding:13px;overflow:auto;white-space:pre;font:12px/1.7 "SFMono-Regular",Consolas,monospace;color:#d8e6ff}
 .ai-code-actions{display:flex;gap:6px}.ai-code-actions button,.ai-download{background:#292c59;color:#e9e7ff;border:1px solid #625bb1;border-radius:8px;padding:6px 9px;font-size:10px}
-.ai-generated-image{display:block;max-width:min(100%,560px);border-radius:15px;border:1px solid #455b78;margin-top:10px;box-shadow:0 14px 36px #0006}.ai-image-note{font-size:11px;color:#9eb0ca;margin-top:8px}
+.ai-generated-image{display:block;max-width:min(100%,560px);border-radius:15px;border:1px solid #455b78;margin-top:10px;box-shadow:0 14px 36px #0006}
+.ai-image-note{font-size:11px;color:#9eb0ca;margin-top:8px}
 [dir="rtl"] body,[dir="rtl"] button,[dir="rtl"] textarea{font-family:"Vazirmatn",Tahoma,sans-serif}
-[dir="rtl"] .ai-message{line-height:2}[dir="rtl"] .ai-message.user{border-bottom-right-radius:17px;border-bottom-left-radius:5px}[dir="rtl"] .ai-message.assistant{border-bottom-left-radius:17px;border-bottom-right-radius:5px}
-@media(max-width:650px){body{padding:10px 8px}.ai-page{min-height:calc(100dvh - 20px)}.ai-hero{padding:13px;border-radius:18px;gap:11px;margin-bottom:12px}.ai-mark{width:46px;height:46px;flex-basis:46px;border-radius:15px;font-size:24px}.ai-hero h1{font-size:18px}.ai-hero p{font-size:10px;line-height:1.5}.ai-eyebrow{font-size:9px;letter-spacing:2px}.ai-lang{padding:8px 10px;font-size:11px;white-space:nowrap}.ai-chat-shell{height:calc(100dvh - 132px);min-height:420px;border-radius:18px}.ai-chat-top{min-height:60px;flex-basis:60px;padding:0 12px}.ai-chat-top strong{font-size:12px}.ai-chat-top small{font-size:10px}.ai-messages{padding:12px;gap:12px}.ai-message{max-width:96%;font-size:12px;padding:11px 12px}.ai-welcome h2{font-size:17px}.ai-welcome p{font-size:11px}.ai-composer{padding:9px;gap:7px}.ai-composer textarea{font-size:12px;min-height:45px;padding:11px 12px}.ai-send{width:45px;height:45px;flex-basis:45px}.ai-tools,.ai-attachment-list{padding-inline:9px;gap:6px}.ai-tools .tool-btn{font-size:10px;padding:8px}.ai-footnote{font-size:9px}}
+[dir="rtl"] .ai-message{line-height:2}
+[dir="rtl"] .ai-message.user{border-bottom-right-radius:17px;border-bottom-left-radius:5px}
+[dir="rtl"] .ai-message.assistant{border-bottom-left-radius:17px;border-bottom-right-radius:5px}
+@media(max-width:650px){
+ body{padding:8px 7px}.ai-page{min-height:calc(100dvh - 16px)}
+ .ai-hero{padding:9px 11px;border-radius:15px;gap:10px;margin-bottom:9px}
+ .ai-mark{width:35px;height:35px;flex-basis:35px;border-radius:12px;font-size:20px}
+ .ai-hero p{font-size:10px;line-height:1.5}.ai-lang{padding:7px 10px;font-size:10px;white-space:nowrap}
+ .ai-chat-shell{height:calc(100dvh - 105px);min-height:410px;border-radius:17px}
+ .ai-chat-top{min-height:56px;flex-basis:56px;padding:0 11px}
+ .ai-chat-top strong{font-size:12px}.ai-chat-top small{font-size:9px}
+ .ai-messages{padding:11px;gap:11px}.ai-message{max-width:96%;font-size:12px;padding:10px 12px}
+ .ai-welcome h2{font-size:18px}.ai-welcome p{font-size:11px}
+ .ai-composer{padding:8px;gap:7px}.ai-composer textarea{font-size:12px;min-height:44px;padding:10px 12px}
+ .ai-send{width:44px;height:44px;flex-basis:44px}
+ .ai-tools,.ai-attachment-list{padding-inline:8px;gap:6px}.ai-tools .tool-btn{font-size:9px;padding:8px}
+ .ai-footnote{font-size:8px}
+}
 </style></head><body>
 <section id="aiPage" class="ai-page" dir="ltr">
-<header class="ai-hero"><div class="ai-mark">✦</div><div class="ai-brand"><span class="ai-eyebrow">NOVA INTELLIGENCE</span><h1>NOVA AI</h1><p id="heroSubtitle">A smarter space to think, create and explore.</p></div><button type="button" id="aiLang" class="ai-lang" aria-label="Switch language">فارسی</button></header>
+<header class="ai-hero"><div class="ai-mark">✦</div><div class="ai-brand"><span class="ai-eyebrow"></span><p id="heroSubtitle">A calm space to think, create and explore.</p></div><button type="button" id="aiLang" class="ai-lang" aria-label="Switch language">فارسی</button></header>
 <div class="ai-chat-shell">
 <div class="ai-chat-top"><div><strong id="chatTitle">Your AI assistant</strong><small id="chatSubtitle">Ready to help with ideas, files and code</small></div><button type="button" id="aiNewChat" class="ai-new-chat">＋ New chat</button></div>
 <div id="aiMessages" class="ai-messages" aria-live="polite"><div class="ai-welcome"><span>✦</span><h2>What can I help you create today?</h2><p>Ask anything, or attach a file to get started.</p></div></div>
 <div id="aiAttachmentList" class="ai-attachment-list"></div>
-<div class="ai-composer"><textarea id="aiInput" rows="1" maxlength="6000" placeholder="Message NOVA AI..." aria-label="Message"></textarea><button id="aiSend" class="ai-send" type="button" aria-label="Send message">➤</button></div>
+<div class="ai-composer"><textarea id="aiInput" rows="1" maxlength="6000" placeholder="Message..." aria-label="Message"></textarea><button id="aiSend" class="ai-send" type="button" aria-label="Send message">➤</button></div>
 <div class="ai-tools"><input id="aiFileInput" type="file" hidden multiple accept="image/*,.pdf,.txt,.md,.csv,.json,.html,.htm,.css,.js,.ts,.jsx,.tsx,.py,.java,.c,.cpp,.h,.xml,.yaml,.yml,.sql,.sh"><button type="button" id="aiAttach" class="tool-btn">＋ Attach file</button><button type="button" id="aiMakeImage" class="tool-btn">✧ Generate image</button><button type="button" id="aiFileHelp" class="tool-btn">↓ Create a file</button></div>
 <div id="aiFootnote" class="ai-footnote">Attachments are processed for your request. Text chat history is saved in this browser.</div>
 </div></section>
@@ -54,7 +80,8 @@ let history=[] , files=[], currentLang="en";
 try{history=JSON.parse(localStorage.getItem(HKEY)||"[]");if(!Array.isArray(history))history=[]}catch{history=[]}
 function save(){try{localStorage.setItem(HKEY,JSON.stringify(history.slice(-40)))}catch{}}
 function scroll(){const b=$("aiMessages");b.scrollTop=b.scrollHeight}
-function plain(role,text,error=false){const b=$("aiMessages");b.querySelector(".ai-welcome")?.remove();const n=document.createElement("div");n.className="ai-message "+role+(error?" error":"");n.textContent=text;b.appendChild(n);scroll();return n}
+function cleanVisibleText(text){return String(text).replace(/^\s*(?:لطفاً به فارسی پاسخ بده\.\s*|Please respond in English\.\s*)/i,"");}
+function plain(role,text,error=false){text=cleanVisibleText(text);const b=$("aiMessages");b.querySelector(".ai-welcome")?.remove();const n=document.createElement("div");n.className="ai-message "+role+(error?" error":"");n.textContent=text;b.appendChild(n);scroll();return n}
 function ext(lang){return ({html:"html",css:"css",js:"js",javascript:"js",ts:"ts",typescript:"ts",python:"py",py:"py",json:"json",xml:"xml",sql:"sql",bash:"sh",shell:"sh",markdown:"md",text:"txt"})[(lang||"").toLowerCase()]||"txt"}
 function download(name,text){const u=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"})),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1200)}
 function assistant(text,doScroll=true){
@@ -64,14 +91,14 @@ function assistant(text,doScroll=true){
  const lang=m[1]||"text",name=m[2]||"",src=m[3].replace(/\n$/,""),panel=document.createElement("div");panel.className="ai-code";
  const head=document.createElement("div");head.className="ai-code-head";const label=document.createElement("span");label.textContent=name||lang.toUpperCase();const actions=document.createElement("div");actions.className="ai-code-actions";
  const cp=document.createElement("button");cp.textContent=tr("copy");cp.onclick=async()=>{try{await navigator.clipboard.writeText(src);cp.textContent=tr("copied")}catch{cp.textContent=tr("copyFail")}setTimeout(()=>cp.textContent=tr("copy"),1500)};
- const dl=document.createElement("button");dl.textContent=tr("download");dl.onclick=()=>download(name||("nova-ai."+ext(lang)),src);
+ const dl=document.createElement("button");dl.textContent=tr("download");dl.onclick=()=>download(name||("assistant."+ext(lang)),src);
  actions.append(cp,dl);head.append(label,actions);const pre=document.createElement("pre"),code=document.createElement("code");code.textContent=src;pre.append(code);panel.append(head,pre);w.append(panel);pos=re.lastIndex}
  if(pos<text.length||!w.childNodes.length){const t=document.createElement("div");t.textContent=text.slice(pos);w.append(t)}b.append(w);if(doScroll)scroll();return w
 }
 function showWelcome(){ $("aiMessages").innerHTML='<div class="ai-welcome"><span>✦</span><h2>'+tr("welcome")+'</h2><p>'+tr("welcomeSub")+'</p></div>'; }
 function render(){const b=$("aiMessages");b.innerHTML="";if(!history.length){showWelcome();return}history.forEach(x=>x.role==="assistant"?assistant(x.content,false):plain("user",x.content));scroll()}
 function busy(on,label){$("aiSend").disabled=on;$("aiMakeImage").disabled=on;$("aiAttach").disabled=on;if(!on)return null;const t=document.createElement("div");t.className="ai-typing";t.textContent=label;$("aiMessages").append(t);scroll();return t}
-function fileList(){const b=$("aiAttachmentList");b.innerHTML="";files.forEach((f,i)=>{const s=document.createElement("span");s.className="ai-file-chip";s.textContent=f.name+" ×";s.title="برای حذف کلیک کن";s.onclick=()=>{files.splice(i,1);fileList()};b.append(s)})}
+function fileList(){const b=$("aiAttachmentList");b.innerHTML="";files.forEach((f,i)=>{const s=document.createElement("span");s.className="ai-file-chip";s.textContent=f.name+" ×";s.title=currentLang==="fa"?"برای حذف کلیک کن":"Click to remove";s.onclick=()=>{files.splice(i,1);fileList()};b.append(s)})}
 $("aiNewChat").onclick=()=>{history=[];files=[];save();fileList();render();$("aiInput").focus()};
 $("aiAttach").onclick=()=>$("aiFileInput").click();
 $("aiFileInput").onchange=e=>{for(const f of Array.from(e.target.files||[])){if(f.size>MAX){plain("assistant","Each file must be 8 MB or smaller.",true);continue}if(files.length>=4){plain("assistant","You can attach up to 4 files at a time.",true);break}const x=f.name.split(".").pop().toLowerCase(),ok=f.type.startsWith("image/")||f.type==="application/pdf"||["txt","md","csv","json","html","htm","css","js","ts","jsx","tsx","py","java","c","cpp","h","xml","yaml","yml","sql","sh"].includes(x);if(!ok){plain("assistant","Unsupported file type: "+f.name,true);continue}if(files.reduce((a,v)=>a+v.size,0)+f.size>10*1024*1024){plain("assistant","The total attachment size must not exceed 10 MB.",true);break}files.push(f)}fileList();e.target.value=""};
@@ -79,19 +106,19 @@ function b64(file){return new Promise((ok,no)=>{const r=new FileReader();r.onloa
 async function prepare(fs,q){const attachments=[],texts=[];for(const f of fs){if(f.type.startsWith("image/")||f.type==="application/pdf")attachments.push({name:f.name,mimeType:f.type||"application/pdf",data:await b64(f)});else texts.push("\n\n--- فایل "+f.name+" ---\n"+(await f.text()).slice(0,50000)+"\n--- پایان فایل ---")}return {attachments,question:q+texts.join("")}}
 async function send(){
  const input=$("aiInput");let q=input.value.trim();if((!q&&!files.length)||$("aiSend").disabled)return;if(!q)q="Please review and explain the attached files.";
- const fs=files.slice(); q=(currentLang==="fa"?"لطفاً به فارسی پاسخ بده. ":"Please respond in English. ")+q; const visible=q+(fs.length?"\n["+fs.length+" attachment(s)]":"");history.push({role:"user",content:visible});plain("user",visible);input.value="";files=[];fileList();const wait=busy(true,tr("thinking"));
+ const fs=files.slice(); const visible=q+(fs.length?"\n["+fs.length+" attachment(s)]":"");history.push({role:"user",content:visible});plain("user",visible);input.value="";files=[];fileList();const wait=busy(true,tr("thinking"));
  try{const p=await prepare(fs,q),msgs=history.slice(-8).map((m,i,a)=>i===a.length-1?{...m,content:p.question}:m);
  const r=await fetch(API+"/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:msgs,attachments:p.attachments})}),d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||"Server error "+r.status);if(!d.reply)throw Error("No response was received.");history.push({role:"assistant",content:d.reply});assistant(d.reply);save()
  }catch(e){plain("assistant",e.message||"Something went wrong.",true)}finally{wait.remove();busy(false);input.focus()}}
 $("aiSend").onclick=send;$("aiInput").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}};
 $("aiMakeImage").onclick=async()=>{const prompt=$("aiInput").value.trim();if(!prompt){$("aiInput").focus();plain("assistant","Describe the image first, then select Generate image.");return}$("aiInput").value="";plain("user","🎨 Image request: "+prompt);const wait=busy(true,tr("imageWait"));
- try{const r=await fetch(API+"/image",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt})}),d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||"Image generation failed");if(!d.image)throw Error("No image was returned.");const w=plain("assistant","Image generated:");const img=document.createElement("img");img.className="ai-generated-image";img.alt="Generated image";img.src="data:"+(d.mimeType||"image/png")+";base64,"+d.image;w.append(img);const btn=document.createElement("button");btn.className="ai-download";btn.textContent=tr("downloadImage");btn.onclick=()=>{const bytes=Uint8Array.from(atob(d.image),c=>c.charCodeAt(0)),blob=new Blob([bytes],{type:d.mimeType||"image/png"}),u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="nova-ai-image.png";a.click();setTimeout(()=>URL.revokeObjectURL(u),1200)};w.append(btn);if(d.note){const n=document.createElement("div");n.className="ai-image-note";n.textContent=d.note;w.append(n)}
+ try{const r=await fetch(API+"/image",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt})}),d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||"Image generation failed");if(!d.image)throw Error("No image was returned.");const w=plain("assistant","Image generated:");const img=document.createElement("img");img.className="ai-generated-image";img.alt="Generated image";img.src="data:"+(d.mimeType||"image/png")+";base64,"+d.image;w.append(img);const btn=document.createElement("button");btn.className="ai-download";btn.textContent=tr("downloadImage");btn.onclick=()=>{const bytes=Uint8Array.from(atob(d.image),c=>c.charCodeAt(0)),blob=new Blob([bytes],{type:d.mimeType||"image/png"}),u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="generated-image.png";a.click();setTimeout(()=>URL.revokeObjectURL(u),1200)};w.append(btn);if(d.note){const n=document.createElement("div");n.className="ai-image-note";n.textContent=d.note;w.append(n)}
  }catch(e){plain("assistant",e.message||"Image generation failed.",true)}finally{wait.remove();busy(false)}};
-$("aiFileHelp").onclick=()=>plain("assistant","برای ساخت فایل بگو مثلاً «یک صفحه HTML بساز» یا «یک برنامه Python بنویس». وقتی پاسخ شامل بلوک کد باشد، دکمه‌های Copy code و Download نمایش داده می‌شوند. نام فایل را هم در درخواست مشخص کن؛ مثلاً index.html.");
+$("aiFileHelp").onclick=()=>plain("assistant",tr("fileHelp"));
 
 const translations={
-en:{subtitle:"A smarter space to think, create and explore.",chat:"Your AI assistant",status:"Ready to help with ideas, files and code",newChat:"＋ New chat",placeholder:"Message NOVA AI...",attach:"＋ Attach file",image:"✧ Generate image",file:"↓ Create a file",foot:"Attachments are processed for your request. Text chat history is saved in this browser.",send:"Send message",welcome:"What can I help you create today?",welcomeSub:"Ask anything, or attach a file to get started.",copy:"Copy code",copied:"Copied ✓",copyFail:"Copy failed",download:"Download",downloadImage:"Download image",thinking:"Thinking through your message and files...",imageWait:"Creating your image. This may take a moment...",fileHelp:"To create a file, try: “Build a single-page HTML website” or “Write a Python script”. When the answer includes a code block, use Copy code or Download. You can specify a filename, for example: index.html."},
-fa:{subtitle:"فضایی هوشمند برای فکر کردن، ساختن و کشف ایده‌ها.",chat:"دستیار هوشمند شما",status:"آماده کمک در ایده‌ها، فایل‌ها و کدنویسی",newChat:"＋ گفت‌وگوی جدید",placeholder:"پیامت را برای NOVA AI بنویس...",attach:"＋ پیوست فایل",image:"✧ ساخت تصویر",file:"↓ ساخت فایل",foot:"فایل‌ها برای پردازش درخواست استفاده می‌شوند. تاریخچه متنی در همین مرورگر ذخیره می‌شود.",send:"ارسال پیام",welcome:"امروز چه چیزی می‌توانم برایت بسازم؟",welcomeSub:"هر سؤالی داری بپرس یا برای شروع فایلی پیوست کن.",copy:"کپی کد",copied:"کپی شد ✓",copyFail:"کپی ناموفق",download:"دانلود",downloadImage:"دانلود تصویر",thinking:"در حال بررسی پیام و فایل‌ها...",imageWait:"در حال ساخت تصویر؛ ممکن است کمی زمان ببرد...",fileHelp:"برای ساخت فایل مثلاً بگو: «یک وب‌سایت تک‌صفحه‌ای HTML بساز» یا «یک برنامه پایتون بنویس». برای دریافت فایل از دکمه‌های کپی یا دانلود استفاده کن. می‌توانی نام فایل را هم مشخص کنی؛ مثل index.html."}
+en:{subtitle:"A calm space to think, create and explore.",chat:"Your AI assistant",status:"Ready to help with ideas, files and code",newChat:"＋ New chat",placeholder:"Message...",attach:"＋ Attach file",image:"✧ Generate image",file:"↓ Create a file",foot:"Attachments are processed for your request. Text chat history is saved in this browser.",send:"Send message",welcome:"What can I help you create today?",welcomeSub:"Ask anything, or attach a file to get started.",copy:"Copy code",copied:"Copied ✓",copyFail:"Copy failed",download:"Download",downloadImage:"Download image",thinking:"Thinking through your message and files...",imageWait:"Creating your image. This may take a moment...",fileHelp:"To create a file, try: “Build a single-page HTML website” or “Write a Python script”. When the answer includes a code block, use Copy code or Download. You can specify a filename, for example: index.html."},
+fa:{subtitle:"فضایی هوشمند برای فکر کردن، ساختن و کشف ایده‌ها.",chat:"دستیار هوشمند شما",status:"آماده کمک در ایده‌ها، فایل‌ها و کدنویسی",newChat:"＋ گفت‌وگوی جدید",placeholder:"پیامت را بنویس...",attach:"＋ پیوست فایل",image:"✧ ساخت تصویر",file:"↓ ساخت فایل",foot:"فایل‌ها برای پردازش درخواست استفاده می‌شوند. تاریخچه متنی در همین مرورگر ذخیره می‌شود.",send:"ارسال پیام",welcome:"امروز چه چیزی می‌توانم برایت بسازم؟",welcomeSub:"هر سؤالی داری بپرس یا برای شروع فایلی پیوست کن.",copy:"کپی کد",copied:"کپی شد ✓",copyFail:"کپی ناموفق",download:"دانلود",downloadImage:"دانلود تصویر",thinking:"در حال بررسی پیام و فایل‌ها...",imageWait:"در حال ساخت تصویر؛ ممکن است کمی زمان ببرد...",fileHelp:"برای ساخت فایل مثلاً بگو: «یک وب‌سایت تک‌صفحه‌ای HTML بساز» یا «یک برنامه پایتون بنویس». برای دریافت فایل از دکمه‌های کپی یا دانلود استفاده کن. می‌توانی نام فایل را هم مشخص کنی؛ مثل index.html."}
 };
 function tr(k){return translations[currentLang][k]||translations.en[k]||k}
 function applyLanguage(lang){
