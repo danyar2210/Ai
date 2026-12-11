@@ -1,5 +1,14 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080b14"><title>AI Assistant</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080b14">
+<title>AI Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
 :root{color-scheme:dark;--bg:#090b12;--panel:#111622;--line:#273044;--muted:#8e9bb0;--text:#edf1f8;--violet:#8e82ff;--cyan:#5bd7d0}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Inter,"Segoe UI",Arial,sans-serif}
@@ -60,7 +69,9 @@ button,textarea{font:inherit}button{cursor:pointer}
  .ai-tools,.ai-attachment-list{padding-inline:8px;gap:6px}.ai-tools .tool-btn{font-size:9px;padding:8px}
  .ai-footnote{font-size:8px}
 }
-</style></head><body>
+</style>
+</head>
+<body>
 <section id="aiPage" class="ai-page" dir="ltr">
 <header class="ai-hero"><div class="ai-mark">✦</div><div class="ai-brand"><span class="ai-eyebrow"></span><p id="heroSubtitle">A calm space to think, create and explore.</p></div><button type="button" id="aiLang" class="ai-lang" aria-label="Switch language">فارسی</button></header>
 <div class="ai-chat-shell">
@@ -74,58 +85,333 @@ button,textarea{font:inherit}button{cursor:pointer}
 <script>
 "use strict";
 
-"use strict";
-const $=id=>document.getElementById(id),API="https://billowing-bar-f8e3.fndsiufods765467890.workers.dev",HKEY="mgtube_ai_history_v1",MAX=8*1024*1024;
-let history=[] , files=[], currentLang="en";
-try{history=JSON.parse(localStorage.getItem(HKEY)||"[]");if(!Array.isArray(history))history=[]}catch{history=[]}
-function save(){try{localStorage.setItem(HKEY,JSON.stringify(history.slice(-40)))}catch{}}
-function scroll(){const b=$("aiMessages");b.scrollTop=b.scrollHeight}
-function cleanVisibleText(text){return String(text).replace(/^\s*(?:لطفاً به فارسی پاسخ بده\.\s*|Please respond in English\.\s*)/i,"");}
-function plain(role,text,error=false){text=cleanVisibleText(text);const b=$("aiMessages");b.querySelector(".ai-welcome")?.remove();const n=document.createElement("div");n.className="ai-message "+role+(error?" error":"");n.textContent=text;b.appendChild(n);scroll();return n}
-function ext(lang){return ({html:"html",css:"css",js:"js",javascript:"js",ts:"ts",typescript:"ts",python:"py",py:"py",json:"json",xml:"xml",sql:"sql",bash:"sh",shell:"sh",markdown:"md",text:"txt"})[(lang||"").toLowerCase()]||"txt"}
-function download(name,text){const u=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"})),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1200)}
-function assistant(text,doScroll=true){
- const b=$("aiMessages");b.querySelector(".ai-welcome")?.remove();const w=document.createElement("div");w.className="ai-message assistant";
- const re=/```([a-zA-Z0-9_+#.-]*)[ \t]*(?:filename=["']?([^"'\s]+)["']?)?[ \t]*\n([\s\S]*?)```/g;let pos=0,m;
- while((m=re.exec(text))){if(m.index>pos){const t=document.createElement("div");t.textContent=text.slice(pos,m.index);w.appendChild(t)}
- const lang=m[1]||"text",name=m[2]||"",src=m[3].replace(/\n$/,""),panel=document.createElement("div");panel.className="ai-code";
- const head=document.createElement("div");head.className="ai-code-head";const label=document.createElement("span");label.textContent=name||lang.toUpperCase();const actions=document.createElement("div");actions.className="ai-code-actions";
- const cp=document.createElement("button");cp.textContent=tr("copy");cp.onclick=async()=>{try{await navigator.clipboard.writeText(src);cp.textContent=tr("copied")}catch{cp.textContent=tr("copyFail")}setTimeout(()=>cp.textContent=tr("copy"),1500)};
- const dl=document.createElement("button");dl.textContent=tr("download");dl.onclick=()=>download(name||("assistant."+ext(lang)),src);
- actions.append(cp,dl);head.append(label,actions);const pre=document.createElement("pre"),code=document.createElement("code");code.textContent=src;pre.append(code);panel.append(head,pre);w.append(panel);pos=re.lastIndex}
- if(pos<text.length||!w.childNodes.length){const t=document.createElement("div");t.textContent=text.slice(pos);w.append(t)}b.append(w);if(doScroll)scroll();return w
-}
-function showWelcome(){ $("aiMessages").innerHTML='<div class="ai-welcome"><span>✦</span><h2>'+tr("welcome")+'</h2><p>'+tr("welcomeSub")+'</p></div>'; }
-function render(){const b=$("aiMessages");b.innerHTML="";if(!history.length){showWelcome();return}history.forEach(x=>x.role==="assistant"?assistant(x.content,false):plain("user",x.content));scroll()}
-function busy(on,label){$("aiSend").disabled=on;$("aiMakeImage").disabled=on;$("aiAttach").disabled=on;if(!on)return null;const t=document.createElement("div");t.className="ai-typing";t.textContent=label;$("aiMessages").append(t);scroll();return t}
-function fileList(){const b=$("aiAttachmentList");b.innerHTML="";files.forEach((f,i)=>{const s=document.createElement("span");s.className="ai-file-chip";s.textContent=f.name+" ×";s.title=currentLang==="fa"?"برای حذف کلیک کن":"Click to remove";s.onclick=()=>{files.splice(i,1);fileList()};b.append(s)})}
-$("aiNewChat").onclick=()=>{history=[];files=[];save();fileList();render();$("aiInput").focus()};
-$("aiAttach").onclick=()=>$("aiFileInput").click();
-$("aiFileInput").onchange=e=>{for(const f of Array.from(e.target.files||[])){if(f.size>MAX){plain("assistant","Each file must be 8 MB or smaller.",true);continue}if(files.length>=4){plain("assistant","You can attach up to 4 files at a time.",true);break}const x=f.name.split(".").pop().toLowerCase(),ok=f.type.startsWith("image/")||f.type==="application/pdf"||["txt","md","csv","json","html","htm","css","js","ts","jsx","tsx","py","java","c","cpp","h","xml","yaml","yml","sql","sh"].includes(x);if(!ok){plain("assistant","Unsupported file type: "+f.name,true);continue}if(files.reduce((a,v)=>a+v.size,0)+f.size>10*1024*1024){plain("assistant","The total attachment size must not exceed 10 MB.",true);break}files.push(f)}fileList();e.target.value=""};
-function b64(file){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.onerror=()=>no(Error("Could not read the file."));r.readAsDataURL(file)})}
-async function prepare(fs,q){const attachments=[],texts=[];for(const f of fs){if(f.type.startsWith("image/")||f.type==="application/pdf")attachments.push({name:f.name,mimeType:f.type||"application/pdf",data:await b64(f)});else texts.push("\n\n--- فایل "+f.name+" ---\n"+(await f.text()).slice(0,50000)+"\n--- پایان فایل ---")}return {attachments,question:q+texts.join("")}}
-async function send(){
- const input=$("aiInput");let q=input.value.trim();if((!q&&!files.length)||$("aiSend").disabled)return;if(!q)q="Please review and explain the attached files.";
- const fs=files.slice(); const visible=q+(fs.length?"\n["+fs.length+" attachment(s)]":"");history.push({role:"user",content:visible});plain("user",visible);input.value="";files=[];fileList();const wait=busy(true,tr("thinking"));
- try{const p=await prepare(fs,q),msgs=history.slice(-8).map((m,i,a)=>i===a.length-1?{...m,content:p.question}:m);
- const r=await fetch(API+"/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:msgs,attachments:p.attachments})}),d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||"Server error "+r.status);if(!d.reply)throw Error("No response was received.");history.push({role:"assistant",content:d.reply});assistant(d.reply);save()
- }catch(e){plain("assistant",e.message||"Something went wrong.",true)}finally{wait.remove();busy(false);input.focus()}}
-$("aiSend").onclick=send;$("aiInput").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}};
-$("aiMakeImage").onclick=async()=>{const prompt=$("aiInput").value.trim();if(!prompt){$("aiInput").focus();plain("assistant","Describe the image first, then select Generate image.");return}$("aiInput").value="";plain("user","🎨 Image request: "+prompt);const wait=busy(true,tr("imageWait"));
- try{const r=await fetch(API+"/image",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt})}),d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||"Image generation failed");if(!d.image)throw Error("No image was returned.");const w=plain("assistant","Image generated:");const img=document.createElement("img");img.className="ai-generated-image";img.alt="Generated image";img.src="data:"+(d.mimeType||"image/png")+";base64,"+d.image;w.append(img);const btn=document.createElement("button");btn.className="ai-download";btn.textContent=tr("downloadImage");btn.onclick=()=>{const bytes=Uint8Array.from(atob(d.image),c=>c.charCodeAt(0)),blob=new Blob([bytes],{type:d.mimeType||"image/png"}),u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="generated-image.png";a.click();setTimeout(()=>URL.revokeObjectURL(u),1200)};w.append(btn);if(d.note){const n=document.createElement("div");n.className="ai-image-note";n.textContent=d.note;w.append(n)}
- }catch(e){plain("assistant",e.message||"Image generation failed.",true)}finally{wait.remove();busy(false)}};
-$("aiFileHelp").onclick=()=>plain("assistant",tr("fileHelp"));
+const $ = id => document.getElementById(id);
+const API = "https://billowing-bar-f8e3.fndsiufods765467890.workers.dev";
+const HKEY = "mgtube_ai_history_v1";
+const MAX = 8 * 1024 * 1024;
+const CHAT_TIMEOUT_MS = 135000;
+const IMAGE_TIMEOUT_MS = 135000;
 
-const translations={
-en:{subtitle:"A calm space to think, create and explore.",chat:"Your AI assistant",status:"Ready to help with ideas, files and code",newChat:"＋ New chat",placeholder:"Message...",attach:"＋ Attach file",image:"✧ Generate image",file:"↓ Create a file",foot:"Attachments are processed for your request. Text chat history is saved in this browser.",send:"Send message",welcome:"What can I help you create today?",welcomeSub:"Ask anything, or attach a file to get started.",copy:"Copy code",copied:"Copied ✓",copyFail:"Copy failed",download:"Download",downloadImage:"Download image",thinking:"Thinking through your message and files...",imageWait:"Creating your image. This may take a moment...",fileHelp:"To create a file, try: “Build a single-page HTML website” or “Write a Python script”. When the answer includes a code block, use Copy code or Download. You can specify a filename, for example: index.html."},
-fa:{subtitle:"فضایی هوشمند برای فکر کردن، ساختن و کشف ایده‌ها.",chat:"دستیار هوشمند شما",status:"آماده کمک در ایده‌ها، فایل‌ها و کدنویسی",newChat:"＋ گفت‌وگوی جدید",placeholder:"پیامت را بنویس...",attach:"＋ پیوست فایل",image:"✧ ساخت تصویر",file:"↓ ساخت فایل",foot:"فایل‌ها برای پردازش درخواست استفاده می‌شوند. تاریخچه متنی در همین مرورگر ذخیره می‌شود.",send:"ارسال پیام",welcome:"امروز چه چیزی می‌توانم برایت بسازم؟",welcomeSub:"هر سؤالی داری بپرس یا برای شروع فایلی پیوست کن.",copy:"کپی کد",copied:"کپی شد ✓",copyFail:"کپی ناموفق",download:"دانلود",downloadImage:"دانلود تصویر",thinking:"در حال بررسی پیام و فایل‌ها...",imageWait:"در حال ساخت تصویر؛ ممکن است کمی زمان ببرد...",fileHelp:"برای ساخت فایل مثلاً بگو: «یک وب‌سایت تک‌صفحه‌ای HTML بساز» یا «یک برنامه پایتون بنویس». برای دریافت فایل از دکمه‌های کپی یا دانلود استفاده کن. می‌توانی نام فایل را هم مشخص کنی؛ مثل index.html."}
-};
-function tr(k){return translations[currentLang][k]||translations.en[k]||k}
-function applyLanguage(lang){
- currentLang=lang;const fa=lang==="fa";$("aiPage").dir=fa?"rtl":"ltr";document.documentElement.lang=lang;document.documentElement.dir=fa?"rtl":"ltr";
- $("aiLang").textContent=fa?"English":"فارسی";$("heroSubtitle").textContent=tr("subtitle");$("chatTitle").textContent=tr("chat");$("chatSubtitle").textContent=tr("status");$("aiNewChat").textContent=tr("newChat");$("aiInput").placeholder=tr("placeholder");$("aiInput").setAttribute("aria-label",tr("send"));$("aiSend").setAttribute("aria-label",tr("send"));$("aiAttach").textContent=tr("attach");$("aiMakeImage").textContent=tr("image");$("aiFileHelp").textContent=tr("file");$("aiFootnote").textContent=tr("foot");render();
+let history = [];
+let files = [];
+let currentLang = "en";
+
+try {
+  const stored = JSON.parse(localStorage.getItem(HKEY) || "[]");
+  if (Array.isArray(stored)) {
+    history = stored.filter(x =>
+      x && (x.role === "user" || x.role === "assistant") &&
+      typeof x.content === "string"
+    ).slice(-40);
+  }
+} catch {
+  history = [];
 }
-$("aiLang").onclick=()=>applyLanguage(currentLang==="en"?"fa":"en");
+
+function save() {
+  try { localStorage.setItem(HKEY, JSON.stringify(history.slice(-40))); } catch {}
+}
+function scroll() {
+  const b = $("aiMessages");
+  b.scrollTop = b.scrollHeight;
+}
+function cleanVisibleText(text) {
+  return String(text).replace(/^\s*(?:لطفاً به فارسی پاسخ بده\.\s*|Please respond in English\.\s*)/i, "");
+}
+function plain(role, text, error = false) {
+  text = cleanVisibleText(text);
+  const b = $("aiMessages");
+  b.querySelector(".ai-welcome")?.remove();
+  const n = document.createElement("div");
+  n.className = "ai-message " + role + (error ? " error" : "");
+  n.textContent = text;
+  b.appendChild(n);
+  scroll();
+  return n;
+}
+function ext(lang) {
+  return ({html:"html",css:"css",js:"js",javascript:"js",ts:"ts",typescript:"ts",python:"py",py:"py",json:"json",xml:"xml",sql:"sql",bash:"sh",shell:"sh",markdown:"md",text:"txt"})[(lang || "").toLowerCase()] || "txt";
+}
+function download(name, text) {
+  const u = URL.createObjectURL(new Blob([text], {type:"text/plain;charset=utf-8"}));
+  const a = document.createElement("a");
+  a.href = u; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 1200);
+}
+function assistant(text, doScroll = true) {
+  const b = $("aiMessages");
+  b.querySelector(".ai-welcome")?.remove();
+  const w = document.createElement("div");
+  w.className = "ai-message assistant";
+  const re = /```([a-zA-Z0-9_+#.-]*)[ \t]*(?:filename=["']?([^"'\s]+)["']?)?[ \t]*\n([\s\S]*?)```/g;
+  let pos = 0, m;
+  while ((m = re.exec(text))) {
+    if (m.index > pos) {
+      const t = document.createElement("div");
+      t.textContent = text.slice(pos, m.index);
+      w.appendChild(t);
+    }
+    const lang = m[1] || "text", name = m[2] || "", src = m[3].replace(/\n$/, "");
+    const panel = document.createElement("div"); panel.className = "ai-code";
+    const head = document.createElement("div"); head.className = "ai-code-head";
+    const label = document.createElement("span"); label.textContent = name || lang.toUpperCase();
+    const actions = document.createElement("div"); actions.className = "ai-code-actions";
+    const cp = document.createElement("button"); cp.textContent = tr("copy");
+    cp.onclick = async () => {
+      try { await navigator.clipboard.writeText(src); cp.textContent = tr("copied"); }
+      catch { cp.textContent = tr("copyFail"); }
+      setTimeout(() => cp.textContent = tr("copy"), 1500);
+    };
+    const dl = document.createElement("button"); dl.textContent = tr("download");
+    dl.onclick = () => download(name || ("assistant." + ext(lang)), src);
+    actions.append(cp, dl); head.append(label, actions);
+    const pre = document.createElement("pre"), code = document.createElement("code");
+    code.textContent = src; pre.append(code); panel.append(head, pre); w.append(panel);
+    pos = re.lastIndex;
+  }
+  if (pos < text.length || !w.childNodes.length) {
+    const t = document.createElement("div"); t.textContent = text.slice(pos); w.append(t);
+  }
+  b.append(w);
+  if (doScroll) scroll();
+  return w;
+}
+function showWelcome() {
+  $("aiMessages").innerHTML = '<div class="ai-welcome"><span>✦</span><h2>' + tr("welcome") + '</h2><p>' + tr("welcomeSub") + '</p></div>';
+}
+function render() {
+  const b = $("aiMessages");
+  b.innerHTML = "";
+  if (!history.length) { showWelcome(); return; }
+  history.forEach(x => x.role === "assistant" ? assistant(x.content, false) : plain("user", x.content));
+  scroll();
+}
+function busy(on, label) {
+  $("aiSend").disabled = on;
+  $("aiMakeImage").disabled = on;
+  $("aiAttach").disabled = on;
+  if (!on) return null;
+  const t = document.createElement("div");
+  t.className = "ai-typing"; t.textContent = label;
+  $("aiMessages").append(t); scroll();
+  return t;
+}
+function fileList() {
+  const b = $("aiAttachmentList"); b.innerHTML = "";
+  files.forEach((f, i) => {
+    const s = document.createElement("span");
+    s.className = "ai-file-chip"; s.textContent = f.name + " ×";
+    s.title = currentLang === "fa" ? "برای حذف کلیک کن" : "Click to remove";
+    s.onclick = () => { files.splice(i, 1); fileList(); };
+    b.append(s);
+  });
+}
+function buildChatMessages(items, latestQuestion) {
+  // Keep only valid turns and normalize the two roles accepted by Gemini.
+  const normalized = [];
+  for (const item of items) {
+    if (!item || typeof item.content !== "string") continue;
+    if (item.role !== "user" && item.role !== "assistant" && item.role !== "model") continue;
+    const role = item.role === "user" ? "user" : "model";
+    const content = item === items[items.length - 1] ? latestQuestion : item.content;
+    if (!content.trim()) continue;
+
+    // Gemini conversation contents should alternate roles.
+    const previous = normalized[normalized.length - 1];
+    if (previous && previous.role === role) {
+      previous.parts[0].text += "\n\n" + content;
+    } else {
+      normalized.push({role, parts:[{text:content}]});
+    }
+  }
+
+  // Send only the recent context, but never begin with a model/assistant turn.
+  const recent = normalized.slice(-8);
+  while (recent.length && recent[0].role !== "user") recent.shift();
+
+  // The current request must be the final user turn.
+  while (recent.length && recent[recent.length - 1].role !== "user") recent.pop();
+  return recent;
+}
+
+$("aiNewChat").onclick = () => {
+  history = []; files = []; save(); fileList(); render(); $("aiInput").focus();
+};
+$("aiAttach").onclick = () => $("aiFileInput").click();
+$("aiFileInput").onchange = e => {
+  for (const f of Array.from(e.target.files || [])) {
+    if (f.size > MAX) { plain("assistant", "Each file must be 8 MB or smaller.", true); continue; }
+    if (files.length >= 4) { plain("assistant", "You can attach up to 4 files at a time.", true); break; }
+    const x = f.name.split(".").pop().toLowerCase();
+    const ok = f.type.startsWith("image/") || f.type === "application/pdf" ||
+      ["txt","md","csv","json","html","htm","css","js","ts","jsx","tsx","py","java","c","cpp","h","xml","yaml","yml","sql","sh"].includes(x);
+    if (!ok) { plain("assistant", "Unsupported file type: " + f.name, true); continue; }
+    if (files.reduce((a, v) => a + v.size, 0) + f.size > 10 * 1024 * 1024) {
+      plain("assistant", "The total attachment size must not exceed 10 MB.", true); break;
+    }
+    files.push(f);
+  }
+  fileList(); e.target.value = "";
+};
+function b64(file) {
+  return new Promise((ok, no) => {
+    const r = new FileReader();
+    r.onload = () => ok(String(r.result).split(",")[1]);
+    r.onerror = () => no(Error("Could not read the file."));
+    r.readAsDataURL(file);
+  });
+}
+async function prepare(fs, q) {
+  const attachments = [], texts = [];
+  for (const f of fs) {
+    if (f.type.startsWith("image/") || f.type === "application/pdf") {
+      attachments.push({name:f.name, mimeType:f.type || "application/pdf", data:await b64(f)});
+    } else {
+      texts.push("\n\n--- فایل " + f.name + " ---\n" + (await f.text()).slice(0, 50000) + "\n--- پایان فایل ---");
+    }
+  }
+  return {attachments, question:q + texts.join("")};
+}
+async function fetchJsonWithTimeout(url, options, timeoutMs) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, {...options, signal:controller.signal});
+  } catch (error) {
+    if (error && error.name === "AbortError") {
+      throw Error(currentLang === "fa"
+        ? "زمان پاسخ‌گویی تمام شد. لطفاً دوباره تلاش کن؛ اگر باز هم تکرار شد، یک گفت‌وگوی جدید باز کن."
+        : "The request timed out. Please try again.");
+    }
+    throw error;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+async function send() {
+  const input = $("aiInput");
+  let q = input.value.trim();
+  if ((!q && !files.length) || $("aiSend").disabled) return;
+  if (!q) q = "Please review and explain the attached files.";
+
+  const fs = files.slice();
+  const visible = q + (fs.length ? "\n[" + fs.length + " attachment(s)]" : "");
+  const userEntry = {role:"user", content:visible};
+  history.push(userEntry);
+  plain("user", visible);
+  input.value = "";
+  files = [];
+  fileList();
+  const wait = busy(true, tr("thinking"));
+
+  try {
+    const p = await prepare(fs, q);
+    const msgs = buildChatMessages(history, p.question);
+    if (!msgs.length || msgs[msgs.length - 1].role !== "user") {
+      throw Error("The conversation history is invalid. Please start a new chat.");
+    }
+
+    const r = await fetchJsonWithTimeout(API + "/chat", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({messages:msgs, attachments:p.attachments})
+    }, CHAT_TIMEOUT_MS);
+
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw Error(d.error || ("Server error " + r.status));
+    if (!d.reply) throw Error("No response was received.");
+
+    history.push({role:"assistant", content:d.reply});
+    save();
+    assistant(d.reply);
+  } catch (e) {
+    const failedIndex = history.lastIndexOf(userEntry);
+    if (failedIndex !== -1) history.splice(failedIndex, 1);
+    const message = e && e.message ? e.message : "Something went wrong.";
+    plain("assistant", message, true);
+  } finally {
+    wait?.remove();
+    busy(false);
+    input.focus();
+  }
+}
+$("aiSend").onclick = send;
+$("aiInput").onkeydown = e => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
+};
+
+$("aiMakeImage").onclick = async () => {
+  const prompt = $("aiInput").value.trim();
+  if (!prompt) { $("aiInput").focus(); plain("assistant", "Describe the image first, then select Generate image."); return; }
+  $("aiInput").value = "";
+  plain("user", "🎨 Image request: " + prompt);
+  const wait = busy(true, tr("imageWait"));
+  try {
+    const r = await fetchJsonWithTimeout(API + "/image", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({prompt})
+    }, IMAGE_TIMEOUT_MS);
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw Error(d.error || "Image generation failed");
+    if (!d.image) throw Error("No image was returned.");
+    const w = plain("assistant", "Image generated:");
+    const img = document.createElement("img");
+    img.className = "ai-generated-image"; img.alt = "Generated image";
+    img.src = "data:" + (d.mimeType || "image/png") + ";base64," + d.image;
+    w.append(img);
+    const btn = document.createElement("button");
+    btn.className = "ai-download"; btn.textContent = tr("downloadImage");
+    btn.onclick = () => {
+      const bytes = Uint8Array.from(atob(d.image), c => c.charCodeAt(0));
+      const blob = new Blob([bytes], {type:d.mimeType || "image/png"});
+      const u = URL.createObjectURL(blob), a = document.createElement("a");
+      a.href = u; a.download = "generated-image.png"; a.click();
+      setTimeout(() => URL.revokeObjectURL(u), 1200);
+    };
+    w.append(btn);
+    if (d.note) { const n = document.createElement("div"); n.className = "ai-image-note"; n.textContent = d.note; w.append(n); }
+  } catch (e) {
+    plain("assistant", e && e.message ? e.message : "Image generation failed.", true);
+  } finally {
+    wait?.remove(); busy(false);
+  }
+};
+$("aiFileHelp").onclick = () => plain("assistant", tr("fileHelp"));
+
+const translations = {
+en:{
+subtitle:"A calm space to think, create and explore.",chat:"Your AI assistant",status:"Ready to help with ideas, files and code",newChat:"＋ New chat",placeholder:"Message...",attach:"＋ Attach file",image:"✧ Generate image",file:"↓ Create a file",foot:"Attachments are processed for your request. Text chat history is saved in this browser.",send:"Send message",welcome:"What can I help you create today?",welcomeSub:"Ask anything, or attach a file to get started.",copy:"Copy code",copied:"Copied ✓",copyFail:"Copy failed",download:"Download",downloadImage:"Download image",thinking:"Thinking through your message and files...",imageWait:"Creating your image. This may take a moment...",fileHelp:"To create a file, try: “Build a single-page HTML website” or “Write a Python script”. When the answer includes a code block, use Copy code or Download. You can specify a filename, for example: index.html."
+},
+fa:{
+subtitle:"فضایی هوشمند برای فکر کردن، ساختن و کشف ایده‌ها.",chat:"دستیار هوشمند شما",status:"آماده کمک در ایده‌ها، فایل‌ها و کدنویسی",newChat:"＋ گفت‌وگوی جدید",placeholder:"پیامت را بنویس...",attach:"＋ پیوست فایل",image:"✧ ساخت تصویر",file:"↓ ساخت فایل",foot:"فایل‌ها برای پردازش درخواست استفاده می‌شوند. تاریخچه متنی در همین مرورگر ذخیره می‌شود.",send:"ارسال پیام",welcome:"امروز چه چیزی می‌توانم برایت بسازم؟",welcomeSub:"هر سؤالی داری بپرس یا برای شروع فایلی پیوست کن.",copy:"کپی کد",copied:"کپی شد ✓",copyFail:"کپی ناموفق",download:"دانلود",downloadImage:"دانلود تصویر",thinking:"در حال بررسی پیام و فایل‌ها...",imageWait:"در حال ساخت تصویر؛ ممکن است کمی زمان ببرد...",fileHelp:"برای ساخت فایل مثلاً بگو: «یک وب‌سایت تک‌صفحه‌ای HTML بساز» یا «یک برنامه پایتون بنویس». برای دریافت فایل از دکمه‌های کپی یا دانلود استفاده کن. می‌توانی نام فایل را هم مشخص کنی؛ مثل index.html."
+}
+};
+function tr(k) { return translations[currentLang][k] || translations.en[k] || k; }
+function applyLanguage(lang) {
+  currentLang = lang;
+  const fa = lang === "fa";
+  $("aiPage").dir = fa ? "rtl" : "ltr";
+  document.documentElement.lang = lang;
+  document.documentElement.dir = fa ? "rtl" : "ltr";
+  $("aiLang").textContent = fa ? "English" : "فارسی";
+  $("heroSubtitle").textContent = tr("subtitle");
+  $("chatTitle").textContent = tr("chat");
+  $("chatSubtitle").textContent = tr("status");
+  $("aiNewChat").textContent = tr("newChat");
+  $("aiInput").placeholder = tr("placeholder");
+  $("aiInput").setAttribute("aria-label", tr("send"));
+  $("aiSend").setAttribute("aria-label", tr("send"));
+  $("aiAttach").textContent = tr("attach");
+  $("aiMakeImage").textContent = tr("image");
+  $("aiFileHelp").textContent = tr("file");
+  $("aiFootnote").textContent = tr("foot");
+  render();
+}
+$("aiLang").onclick = () => applyLanguage(currentLang === "en" ? "fa" : "en");
 
 applyLanguage("en");
-</script></body></html>
+</script>
+</body>
+</html>
