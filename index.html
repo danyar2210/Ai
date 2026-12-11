@@ -14,17 +14,34 @@
 html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Inter,"Segoe UI",Arial,sans-serif}
 body{min-height:100vh;padding:22px 18px;background:radial-gradient(ellipse at 50% -20%,rgba(117,104,255,.20),transparent 45%),radial-gradient(ellipse at 100% 100%,rgba(55,185,180,.08),transparent 35%),#090b12}
 button,textarea{font:inherit}button{cursor:pointer}
-.ai-page{min-height:calc(100vh - 44px);max-width:1080px;margin:auto;display:flex;flex-direction:column}
+.ai-page{min-height:calc(100vh - 44px);max-width:1280px;margin:auto;display:flex;flex-direction:column}
 .ai-hero{display:flex;align-items:center;gap:14px;margin:0 0 16px;padding:11px 14px;border:1px solid rgba(142,130,255,.15);border-radius:18px;background:rgba(18,23,36,.72);box-shadow:0 12px 38px #0004;backdrop-filter:blur(18px)}
 .ai-mark{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,#a99fff,#5d55bd 65%,#358f9d);font-size:23px;color:white;box-shadow:0 7px 24px #8074ff33}
 .ai-brand{flex:1;min-width:0}.ai-eyebrow{display:none}.ai-hero h1{display:none}.ai-hero p{font-size:12px;color:#aab5c8;margin:0}
 .ai-lang{border:1px solid #38445e;border-radius:11px;padding:8px 13px;background:#171f31;color:#e6e9ff;font-weight:650;font-size:12px;transition:.2s}
 .ai-lang:hover{border-color:#9287ff;background:#222a42}
-.ai-chat-shell{height:min(78vh,840px);min-height:500px;display:flex;flex-direction:column;overflow:hidden;border:1px solid #293349;border-radius:22px;background:linear-gradient(155deg,rgba(19,25,39,.97),rgba(13,17,27,.98));box-shadow:0 26px 90px #0008}
-.ai-chat-top{min-height:64px;flex:0 0 64px;padding:0 19px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #252f43;background:rgba(19,26,41,.7)}
+.ai-layout{height:min(78vh,840px);min-height:500px;display:flex;gap:12px;position:relative}
+.ai-sidebar{width:250px;flex:0 0 250px;min-height:0;display:flex;flex-direction:column;overflow:hidden;border:1px solid #293349;border-radius:18px;background:rgba(17,22,34,.97);box-shadow:0 20px 60px #0005}
+.ai-sidebar-head{padding:14px 12px 12px;border-bottom:1px solid #252f43}
+.ai-sidebar-title{font-size:12px;font-weight:700;color:#e8ecf7;margin:0 0 10px}
+.ai-new-side{width:100%;border:1px solid #625bb1;border-radius:11px;padding:10px;background:linear-gradient(130deg,#39345f,#202b43);color:#f2efff;font-size:12px;text-align:center}
+.ai-new-side:hover{filter:brightness(1.15)}
+.ai-chat-list{overflow:auto;flex:1;padding:8px;display:flex;flex-direction:column;gap:5px}
+.ai-chat-item{display:flex;align-items:center;gap:5px;padding:4px;border:1px solid transparent;border-radius:10px;min-width:0}
+.ai-chat-item.active{background:#242642;border-color:#49476f}
+.ai-chat-open{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;border:0;background:transparent;color:#dce4f2;padding:7px 6px;font-size:11px}
+.ai-chat-actions{display:flex;gap:2px}
+.ai-chat-action{width:27px;height:27px;border:0;border-radius:7px;background:transparent;color:#9daac0;font-size:14px}
+.ai-chat-action:hover{background:#343957;color:#fff}
+.ai-chat-action.delete:hover{background:#512a3b;color:#ffc1cc}
+.ai-empty-list{padding:16px 8px;text-align:center;color:#8290a7;font-size:11px;line-height:1.8}
+.ai-chat-shell{height:100%;min-height:0;min-width:0;flex:1;display:flex;flex-direction:column;overflow:hidden;border:1px solid #293349;border-radius:22px;background:linear-gradient(155deg,rgba(19,25,39,.97),rgba(13,17,27,.98));box-shadow:0 26px 90px #0008}
+.ai-chat-top{min-height:64px;flex:0 0 64px;padding:0 19px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #252f43;background:rgba(19,26,41,.7);gap:10px}
 .ai-chat-top strong,.ai-chat-top small{display:block}.ai-chat-top strong{font-size:13px;font-weight:650}.ai-chat-top small{font-size:10px;color:var(--muted);margin-top:4px}
-.ai-new-chat,.tool-btn{border:1px solid #35415a;border-radius:11px;background:#182235;padding:9px 12px;color:#dce5f6;font-size:11px;transition:all .2s}
-.ai-new-chat:hover,.tool-btn:hover{border-color:#8277ed;background:#222a43;transform:translateY(-1px)}
+.ai-top-left{display:flex;align-items:center;gap:9px;min-width:0}
+.ai-new-chat,.tool-btn,.ai-sidebar-toggle{border:1px solid #35415a;border-radius:11px;background:#182235;padding:9px 12px;color:#dce5f6;font-size:11px;transition:all .2s}
+.ai-new-chat:hover,.tool-btn:hover,.ai-sidebar-toggle:hover{border-color:#8277ed;background:#222a43;transform:translateY(-1px)}
+.ai-sidebar-toggle{display:none;padding:8px 10px}
 .ai-messages{flex:1;overflow:auto;padding:24px;display:flex;flex-direction:column;gap:15px;scroll-behavior:smooth}
 .ai-welcome{margin:auto;text-align:center;color:#cbd4e4;max-width:440px;padding:22px}
 .ai-welcome>span{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 17px;border-radius:21px;background:linear-gradient(145deg,#292a52,#193e49);color:#c8c0ff;font-size:29px;box-shadow:0 12px 38px #776cff26}
@@ -54,14 +71,22 @@ button,textarea{font:inherit}button{cursor:pointer}
 [dir="rtl"] .ai-message{line-height:2}
 [dir="rtl"] .ai-message.user{border-bottom-right-radius:17px;border-bottom-left-radius:5px}
 [dir="rtl"] .ai-message.assistant{border-bottom-left-radius:17px;border-bottom-right-radius:5px}
-@media(max-width:650px){
+[dir="rtl"] .ai-chat-open{text-align:right}
+[dir="rtl"] .ai-sidebar{direction:rtl}
+@media(max-width:760px){
  body{padding:8px 7px}.ai-page{min-height:calc(100dvh - 16px)}
  .ai-hero{padding:9px 11px;border-radius:15px;gap:10px;margin-bottom:9px}
  .ai-mark{width:35px;height:35px;flex-basis:35px;border-radius:12px;font-size:20px}
  .ai-hero p{font-size:10px;line-height:1.5}.ai-lang{padding:7px 10px;font-size:10px;white-space:nowrap}
- .ai-chat-shell{height:calc(100dvh - 105px);min-height:410px;border-radius:17px}
- .ai-chat-top{min-height:56px;flex-basis:56px;padding:0 11px}
+ .ai-layout{height:calc(100dvh - 105px);min-height:410px;gap:0}
+ .ai-sidebar{display:none;position:absolute;z-index:10;inset:0 auto 0 0;width:min(290px,86%);box-shadow:15px 0 45px #0009}
+ .ai-sidebar.open{display:flex}
+ [dir="rtl"] .ai-sidebar{inset:0 0 0 auto;box-shadow:-15px 0 45px #0009}
+ .ai-chat-shell{height:100%;min-height:0;border-radius:17px}
+ .ai-chat-top{min-height:56px;flex-basis:56px;padding:0 9px}
  .ai-chat-top strong{font-size:12px}.ai-chat-top small{font-size:9px}
+ .ai-sidebar-toggle{display:inline-block}
+ .ai-new-chat{display:none}
  .ai-messages{padding:11px;gap:11px}.ai-message{max-width:96%;font-size:12px;padding:10px 12px}
  .ai-welcome h2{font-size:18px}.ai-welcome p{font-size:11px}
  .ai-composer{padding:8px;gap:7px}.ai-composer textarea{font-size:12px;min-height:44px;padding:10px 12px}
@@ -74,42 +99,238 @@ button,textarea{font:inherit}button{cursor:pointer}
 <body>
 <section id="aiPage" class="ai-page" dir="ltr">
 <header class="ai-hero"><div class="ai-mark">✦</div><div class="ai-brand"><span class="ai-eyebrow"></span><p id="heroSubtitle">A calm space to think, create and explore.</p></div><button type="button" id="aiLang" class="ai-lang" aria-label="Switch language">فارسی</button></header>
+
+<div class="ai-layout">
+<aside id="aiSidebar" class="ai-sidebar">
+  <div class="ai-sidebar-head">
+    <div class="ai-sidebar-title" id="sidebarTitle">Your chats</div>
+    <button type="button" id="aiNewSide" class="ai-new-side">＋ New chat</button>
+  </div>
+  <div id="aiChatList" class="ai-chat-list"></div>
+</aside>
+
 <div class="ai-chat-shell">
-<div class="ai-chat-top"><div><strong id="chatTitle">Your AI assistant</strong><small id="chatSubtitle">Ready to help with ideas, files and code</small></div><button type="button" id="aiNewChat" class="ai-new-chat">＋ New chat</button></div>
+<div class="ai-chat-top">
+  <div class="ai-top-left">
+    <button type="button" id="aiSidebarToggle" class="ai-sidebar-toggle" aria-label="Show chats">☰</button>
+    <div><strong id="chatTitle">Your AI assistant</strong><small id="chatSubtitle">Ready to help with ideas, files and code</small></div>
+  </div>
+  <button type="button" id="aiNewChat" class="ai-new-chat">＋ New chat</button>
+</div>
 <div id="aiMessages" class="ai-messages" aria-live="polite"><div class="ai-welcome"><span>✦</span><h2>What can I help you create today?</h2><p>Ask anything, or attach a file to get started.</p></div></div>
 <div id="aiAttachmentList" class="ai-attachment-list"></div>
 <div class="ai-composer"><textarea id="aiInput" rows="1" maxlength="6000" placeholder="Message..." aria-label="Message"></textarea><button id="aiSend" class="ai-send" type="button" aria-label="Send message">➤</button></div>
 <div class="ai-tools"><input id="aiFileInput" type="file" hidden multiple accept="image/*,.pdf,.txt,.md,.csv,.json,.html,.htm,.css,.js,.ts,.jsx,.tsx,.py,.java,.c,.cpp,.h,.xml,.yaml,.yml,.sql,.sh"><button type="button" id="aiAttach" class="tool-btn">＋ Attach file</button><button type="button" id="aiMakeImage" class="tool-btn">✧ Generate image</button><button type="button" id="aiFileHelp" class="tool-btn">↓ Create a file</button></div>
 <div id="aiFootnote" class="ai-footnote">Attachments are processed for your request. Text chat history is saved in this browser.</div>
-</div></section>
+</div>
+</div>
+</section>
+
 <script>
 "use strict";
 
 const $ = id => document.getElementById(id);
 const API = "https://billowing-bar-f8e3.fndsiufods765467890.workers.dev";
 const HKEY = "mgtube_ai_history_v1";
+const CKEY = "mgtube_ai_chats_v2";
 const MAX = 8 * 1024 * 1024;
 const CHAT_TIMEOUT_MS = 135000;
 const IMAGE_TIMEOUT_MS = 135000;
 
+let chats = [];
+let activeChatId = null;
 let history = [];
 let files = [];
 let currentLang = "en";
 
-try {
-  const stored = JSON.parse(localStorage.getItem(HKEY) || "[]");
-  if (Array.isArray(stored)) {
-    history = stored.filter(x =>
-      x && (x.role === "user" || x.role === "assistant") &&
-      typeof x.content === "string"
-    ).slice(-40);
+function makeId() {
+  return "chat_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+}
+function defaultChatTitle() {
+  return currentLang === "fa" ? "گفت‌وگوی جدید" : "New chat";
+}
+function createChatObject(title) {
+  return {id:makeId(), title:title || defaultChatTitle(), messages:[], updatedAt:Date.now()};
+}
+function loadChats() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CKEY) || "null");
+    if (Array.isArray(saved)) {
+      chats = saved.filter(c =>
+        c && typeof c.id === "string" &&
+        typeof c.title === "string" &&
+        Array.isArray(c.messages)
+      ).map(c => ({
+        id:c.id,
+        title:c.title,
+        messages:c.messages.filter(m =>
+          m && (m.role === "user" || m.role === "assistant") &&
+          typeof m.content === "string"
+        ),
+        updatedAt:Number(c.updatedAt) || Date.now()
+      }));
+    }
+  } catch { chats = []; }
+
+  // Migrate the previous single-conversation history without losing it.
+  if (!chats.length) {
+    try {
+      const old = JSON.parse(localStorage.getItem(HKEY) || "[]");
+      if (Array.isArray(old)) {
+        const oldMessages = old.filter(m =>
+          m && (m.role === "user" || m.role === "assistant") &&
+          typeof m.content === "string"
+        );
+        if (oldMessages.length) {
+          const migrated = createChatObject(
+            oldMessages.find(m => m.role === "user")?.content?.slice(0, 36) || defaultChatTitle()
+          );
+          migrated.messages = oldMessages;
+          chats.push(migrated);
+        }
+      }
+    } catch {}
   }
-} catch {
-  history = [];
+
+  if (!chats.length) chats.push(createChatObject());
+  chats.sort((a,b) => b.updatedAt - a.updatedAt);
+  activeChatId = chats[0].id;
+  activateChat(activeChatId, false);
+  persistChats();
+}
+function persistChats() {
+  try { localStorage.setItem(CKEY, JSON.stringify(chats)); } catch {}
+}
+function activeChat() {
+  return chats.find(c => c.id === activeChatId) || null;
+}
+function syncHistory() {
+  const chat = activeChat();
+  if (chat) {
+    chat.messages = history;
+    chat.updatedAt = Date.now();
+    persistChats();
+  }
+}
+function activateChat(id, shouldRender = true) {
+  const chat = chats.find(c => c.id === id);
+  if (!chat) return;
+  activeChatId = id;
+  history = chat.messages;
+  files = [];
+  if ($("aiAttachmentList")) fileList();
+  if (shouldRender) render();
+  renderChatList();
+  closeSidebar();
+}
+function newChat() {
+  const chat = createChatObject();
+  chats.unshift(chat);
+  activeChatId = chat.id;
+  history = chat.messages;
+  files = [];
+  persistChats();
+  fileList();
+  render();
+  renderChatList();
+  closeSidebar();
+  $("aiInput").focus();
+}
+function renameChat(id) {
+  const chat = chats.find(c => c.id === id);
+  if (!chat) return;
+  const answer = window.prompt(tr("renamePrompt"), chat.title);
+  if (answer === null) return;
+  const title = answer.trim().slice(0, 60);
+  if (!title) return;
+  chat.title = title;
+  persistChats();
+  renderChatList();
+}
+function deleteChat(id) {
+  const chat = chats.find(c => c.id === id);
+  if (!chat) return;
+  if (!window.confirm(tr("deleteConfirm").replace("{name}", chat.title))) return;
+  chats = chats.filter(c => c.id !== id);
+  if (!chats.length) chats.push(createChatObject());
+  if (activeChatId === id) {
+    activeChatId = chats[0].id;
+    history = chats[0].messages;
+    files = [];
+    fileList();
+    render();
+  }
+  persistChats();
+  renderChatList();
+}
+function updateAutoTitle(message) {
+  const chat = activeChat();
+  if (!chat) return;
+  const isDefault = chat.title === "New chat" || chat.title === "گفت‌وگوی جدید";
+  if (isDefault && message) {
+    chat.title = message.replace(/\s+/g, " ").trim().slice(0, 36) || defaultChatTitle();
+  }
+  chat.updatedAt = Date.now();
+  chats.sort((a,b) => b.updatedAt - a.updatedAt);
+  persistChats();
+  renderChatList();
+}
+function renderChatList() {
+  const box = $("aiChatList");
+  if (!box) return;
+  box.innerHTML = "";
+  if (!chats.length) {
+    const empty = document.createElement("div");
+    empty.className = "ai-empty-list";
+    empty.textContent = tr("noChats");
+    box.append(empty);
+    return;
+  }
+  chats.sort((a,b) => b.updatedAt - a.updatedAt);
+  for (const chat of chats) {
+    const row = document.createElement("div");
+    row.className = "ai-chat-item" + (chat.id === activeChatId ? " active" : "");
+
+    const open = document.createElement("button");
+    open.type = "button";
+    open.className = "ai-chat-open";
+    open.textContent = chat.title;
+    open.title = chat.title;
+    open.onclick = () => activateChat(chat.id);
+
+    const actions = document.createElement("div");
+    actions.className = "ai-chat-actions";
+
+    const rename = document.createElement("button");
+    rename.type = "button";
+    rename.className = "ai-chat-action";
+    rename.textContent = "✎";
+    rename.title = tr("rename");
+    rename.setAttribute("aria-label", tr("rename"));
+    rename.onclick = () => renameChat(chat.id);
+
+    const del = document.createElement("button");
+    del.type = "button";
+    del.className = "ai-chat-action delete";
+    del.textContent = "×";
+    del.title = tr("delete");
+    del.setAttribute("aria-label", tr("delete"));
+    del.onclick = () => deleteChat(chat.id);
+
+    actions.append(rename, del);
+    row.append(open, actions);
+    box.append(row);
+  }
+}
+function closeSidebar() {
+  $("aiSidebar").classList.remove("open");
+}
+function toggleSidebar() {
+  $("aiSidebar").classList.toggle("open");
 }
 
 function save() {
-  try { localStorage.setItem(HKEY, JSON.stringify(history.slice(-40))); } catch {}
+  syncHistory();
 }
 function scroll() {
   const b = $("aiMessages");
@@ -191,7 +412,15 @@ function busy(on, label) {
   $("aiSend").disabled = on;
   $("aiMakeImage").disabled = on;
   $("aiAttach").disabled = on;
-  if (!on) return null;
+  $("aiNewChat").disabled = on;
+  $("aiNewSide").disabled = on;
+  $("aiChatList").querySelectorAll("button").forEach(button => {
+    button.disabled = on;
+  });
+  if (!on) {
+    renderChatList();
+    return null;
+  }
   const t = document.createElement("div");
   t.className = "ai-typing"; t.textContent = label;
   $("aiMessages").append(t); scroll();
@@ -208,7 +437,6 @@ function fileList() {
   });
 }
 function buildChatMessages(items, latestQuestion) {
-  // Keep only valid turns and normalize the two roles accepted by Gemini.
   const normalized = [];
   for (const item of items) {
     if (!item || typeof item.content !== "string") continue;
@@ -216,29 +444,22 @@ function buildChatMessages(items, latestQuestion) {
     const role = item.role === "user" ? "user" : "model";
     const content = item === items[items.length - 1] ? latestQuestion : item.content;
     if (!content.trim()) continue;
-
-    // Gemini conversation contents should alternate roles.
     const previous = normalized[normalized.length - 1];
-    if (previous && previous.role === role) {
-      previous.parts[0].text += "\n\n" + content;
-    } else {
-      normalized.push({role, parts:[{text:content}]});
-    }
+    if (previous && previous.role === role) previous.parts[0].text += "\n\n" + content;
+    else normalized.push({role, parts:[{text:content}]});
   }
-
-  // Send only the recent context, but never begin with a model/assistant turn.
   const recent = normalized.slice(-8);
   while (recent.length && recent[0].role !== "user") recent.shift();
-
-  // The current request must be the final user turn.
   while (recent.length && recent[recent.length - 1].role !== "user") recent.pop();
   return recent;
 }
 
-$("aiNewChat").onclick = () => {
-  history = []; files = []; save(); fileList(); render(); $("aiInput").focus();
-};
+// Chat controls
+$("aiNewChat").onclick = newChat;
+$("aiNewSide").onclick = newChat;
+$("aiSidebarToggle").onclick = toggleSidebar;
 $("aiAttach").onclick = () => $("aiFileInput").click();
+
 $("aiFileInput").onchange = e => {
   for (const f of Array.from(e.target.files || [])) {
     if (f.size > MAX) { plain("assistant", "Each file must be 8 MB or smaller.", true); continue; }
@@ -293,13 +514,14 @@ async function send() {
   const input = $("aiInput");
   let q = input.value.trim();
   if ((!q && !files.length) || $("aiSend").disabled) return;
-  if (!q) q = "Please review and explain the attached files.";
+  if (!q) q = currentLang === "fa" ? "لطفاً فایل‌های پیوست‌شده را بررسی و توضیح بده." : "Please review and explain the attached files.";
 
   const fs = files.slice();
   const visible = q + (fs.length ? "\n[" + fs.length + " attachment(s)]" : "");
   const userEntry = {role:"user", content:visible};
   history.push(userEntry);
   plain("user", visible);
+  updateAutoTitle(q);
   input.value = "";
   files = [];
   fileList();
@@ -309,7 +531,7 @@ async function send() {
     const p = await prepare(fs, q);
     const msgs = buildChatMessages(history, p.question);
     if (!msgs.length || msgs[msgs.length - 1].role !== "user") {
-      throw Error("The conversation history is invalid. Please start a new chat.");
+      throw Error("The conversation history is invalid. Please try sending again.");
     }
 
     const r = await fetchJsonWithTimeout(API + "/chat", {
@@ -328,6 +550,7 @@ async function send() {
   } catch (e) {
     const failedIndex = history.lastIndexOf(userEntry);
     if (failedIndex !== -1) history.splice(failedIndex, 1);
+    save();
     const message = e && e.message ? e.message : "Something went wrong.";
     plain("assistant", message, true);
   } finally {
@@ -343,7 +566,7 @@ $("aiInput").onkeydown = e => {
 
 $("aiMakeImage").onclick = async () => {
   const prompt = $("aiInput").value.trim();
-  if (!prompt) { $("aiInput").focus(); plain("assistant", "Describe the image first, then select Generate image."); return; }
+  if (!prompt) { $("aiInput").focus(); plain("assistant", tr("imagePromptFirst")); return; }
   $("aiInput").value = "";
   plain("user", "🎨 Image request: " + prompt);
   const wait = busy(true, tr("imageWait"));
@@ -382,10 +605,10 @@ $("aiFileHelp").onclick = () => plain("assistant", tr("fileHelp"));
 
 const translations = {
 en:{
-subtitle:"A calm space to think, create and explore.",chat:"Your AI assistant",status:"Ready to help with ideas, files and code",newChat:"＋ New chat",placeholder:"Message...",attach:"＋ Attach file",image:"✧ Generate image",file:"↓ Create a file",foot:"Attachments are processed for your request. Text chat history is saved in this browser.",send:"Send message",welcome:"What can I help you create today?",welcomeSub:"Ask anything, or attach a file to get started.",copy:"Copy code",copied:"Copied ✓",copyFail:"Copy failed",download:"Download",downloadImage:"Download image",thinking:"Thinking through your message and files...",imageWait:"Creating your image. This may take a moment...",fileHelp:"To create a file, try: “Build a single-page HTML website” or “Write a Python script”. When the answer includes a code block, use Copy code or Download. You can specify a filename, for example: index.html."
+subtitle:"A calm space to think, create and explore.",chat:"Your AI assistant",status:"Ready to help with ideas, files and code",newChat:"＋ New chat",placeholder:"Message...",attach:"＋ Attach file",image:"✧ Generate image",file:"↓ Create a file",foot:"Your conversations are saved in this browser.",send:"Send message",welcome:"What can I help you create today?",welcomeSub:"Ask anything, or attach a file to get started.",copy:"Copy code",copied:"Copied ✓",copyFail:"Copy failed",download:"Download",downloadImage:"Download image",thinking:"Thinking through your message and files...",imageWait:"Creating your image. This may take a moment...",fileHelp:"To create a file, try: “Build a single-page HTML website” or “Write a Python script”. When the answer includes a code block, use Copy code or Download. You can specify a filename, for example: index.html.",sidebarTitle:"Your chats",noChats:"No conversations yet.",rename:"Rename",delete:"Delete",renamePrompt:"Enter a new name for this chat:",deleteConfirm:"Delete “{name}”? This cannot be undone.",imagePromptFirst:"Describe the image first, then select Generate image."
 },
 fa:{
-subtitle:"فضایی هوشمند برای فکر کردن، ساختن و کشف ایده‌ها.",chat:"دستیار هوشمند شما",status:"آماده کمک در ایده‌ها، فایل‌ها و کدنویسی",newChat:"＋ گفت‌وگوی جدید",placeholder:"پیامت را بنویس...",attach:"＋ پیوست فایل",image:"✧ ساخت تصویر",file:"↓ ساخت فایل",foot:"فایل‌ها برای پردازش درخواست استفاده می‌شوند. تاریخچه متنی در همین مرورگر ذخیره می‌شود.",send:"ارسال پیام",welcome:"امروز چه چیزی می‌توانم برایت بسازم؟",welcomeSub:"هر سؤالی داری بپرس یا برای شروع فایلی پیوست کن.",copy:"کپی کد",copied:"کپی شد ✓",copyFail:"کپی ناموفق",download:"دانلود",downloadImage:"دانلود تصویر",thinking:"در حال بررسی پیام و فایل‌ها...",imageWait:"در حال ساخت تصویر؛ ممکن است کمی زمان ببرد...",fileHelp:"برای ساخت فایل مثلاً بگو: «یک وب‌سایت تک‌صفحه‌ای HTML بساز» یا «یک برنامه پایتون بنویس». برای دریافت فایل از دکمه‌های کپی یا دانلود استفاده کن. می‌توانی نام فایل را هم مشخص کنی؛ مثل index.html."
+subtitle:"فضایی هوشمند برای فکر کردن، ساختن و کشف ایده‌ها.",chat:"دستیار هوشمند شما",status:"آماده کمک در ایده‌ها، فایل‌ها و کدنویسی",newChat:"＋ گفت‌وگوی جدید",placeholder:"پیامت را بنویس...",attach:"＋ پیوست فایل",image:"✧ ساخت تصویر",file:"↓ ساخت فایل",foot:"گفتگوهای شما در همین مرورگر ذخیره می‌شوند.",send:"ارسال پیام",welcome:"امروز چه چیزی می‌توانم برایت بسازم؟",welcomeSub:"هر سؤالی داری بپرس یا برای شروع فایلی پیوست کن.",copy:"کپی کد",copied:"کپی شد ✓",copyFail:"کپی ناموفق",download:"دانلود",downloadImage:"دانلود تصویر",thinking:"در حال بررسی پیام و فایل‌ها...",imageWait:"در حال ساخت تصویر؛ ممکن است کمی زمان ببرد...",fileHelp:"برای ساخت فایل مثلاً بگو: «یک وب‌سایت تک‌صفحه‌ای HTML بساز» یا «یک برنامه پایتون بنویس». برای دریافت فایل از دکمه‌های کپی یا دانلود استفاده کن. می‌توانی نام فایل را هم مشخص کنی؛ مثل index.html.",sidebarTitle:"گفتگوهای من",noChats:"هنوز گفتگویی وجود ندارد.",rename:"تغییر نام",delete:"حذف",renamePrompt:"نام جدید این گفتگو را وارد کن:",deleteConfirm:"گفتگوی «{name}» حذف شود؟ این کار قابل بازگشت نیست.",imagePromptFirst:"اول توضیح تصویر را بنویس و بعد روی ساخت تصویر بزن."
 }
 };
 function tr(k) { return translations[currentLang][k] || translations.en[k] || k; }
@@ -400,6 +623,8 @@ function applyLanguage(lang) {
   $("chatTitle").textContent = tr("chat");
   $("chatSubtitle").textContent = tr("status");
   $("aiNewChat").textContent = tr("newChat");
+  $("aiNewSide").textContent = tr("newChat");
+  $("sidebarTitle").textContent = tr("sidebarTitle");
   $("aiInput").placeholder = tr("placeholder");
   $("aiInput").setAttribute("aria-label", tr("send"));
   $("aiSend").setAttribute("aria-label", tr("send"));
@@ -407,10 +632,12 @@ function applyLanguage(lang) {
   $("aiMakeImage").textContent = tr("image");
   $("aiFileHelp").textContent = tr("file");
   $("aiFootnote").textContent = tr("foot");
+  renderChatList();
   render();
 }
 $("aiLang").onclick = () => applyLanguage(currentLang === "en" ? "fa" : "en");
 
+loadChats();
 applyLanguage("en");
 </script>
 </body>
