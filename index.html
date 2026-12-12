@@ -253,7 +253,7 @@ body{
 <div id="aiMessages" class="ai-messages" aria-live="polite"><div class="ai-welcome"><span>✦</span><h2>What can I help you create today?</h2><p>Ask anything, or attach a file to get started.</p></div></div>
 <div id="aiAttachmentList" class="ai-attachment-list"></div>
 <div class="ai-composer"><textarea id="aiInput" rows="1" maxlength="6000" placeholder="Message..." aria-label="Message"></textarea><button id="aiSend" class="ai-send" type="button" aria-label="Send message">➤</button></div>
-<div class="ai-tools"><input id="aiFileInput" type="file" hidden multiple accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,image/*,application/pdf,audio/*,video/*,.pdf,.txt,.md,.csv,.json,.html,.htm,.css,.js,.ts,.jsx,.tsx,.py,.java,.c,.cpp,.h,.xml,.yaml,.yml,.sql,.sh"><button type="button" id="aiAttach" class="tool-btn">＋ Attach file</button><button type="button" id="aiMakeImage" class="tool-btn">✧ Generate image</button><button type="button" id="aiFileHelp" class="tool-btn">↓ Create a file</button></div>
+<div class="ai-tools"><input id="aiFileInput" type="file" hidden multiple accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,image/*,.txt,.md,.csv,.json,.html,.htm,.css,.js,.ts,.jsx,.tsx,.py,.java,.c,.cpp,.h,.xml,.yaml,.yml,.sql,.sh"><button type="button" id="aiAttach" class="tool-btn">＋ Attach file</button><button type="button" id="aiMakeImage" class="tool-btn">✧ Generate image</button><button type="button" id="aiFileHelp" class="tool-btn">↓ Create a file</button></div>
 <div id="aiFootnote" class="ai-footnote">Attachments are processed for your request. Text chat history is saved in this browser.</div>
 </div>
 </div>
@@ -268,6 +268,7 @@ const API = "https://billowing-bar-f8e3.fndsiufods765467890.workers.dev";
 const HKEY = "mgtube_ai_history_v1";
 const CKEY = "mgtube_ai_chats_v2";
 const MAX = 8 * 1024 * 1024;
+const MAX_IMAGE = 5 * 1024 * 1024;
 const CHAT_TIMEOUT_MS = 90000;
 
 let chats = [];
@@ -595,14 +596,40 @@ $("aiAttach").onclick = () => $("aiFileInput").click();
 
 $("aiFileInput").onchange = e => {
   for (const f of Array.from(e.target.files || [])) {
-    if (f.size > MAX) { plain("assistant", "Each file must be 8 MB or smaller.", true); continue; }
-    if (files.length >= 4) { plain("assistant", "You can attach up to 4 files at a time.", true); break; }
     const x = f.name.split(".").pop().toLowerCase();
-    const ok = x === "xlsx" || f.type.startsWith("image/") || f.type === "application/pdf" || f.type.startsWith("audio/") || f.type.startsWith("video/") ||
-      ["txt","md","csv","json","html","htm","css","js","ts","jsx","tsx","py","java","c","cpp","h","xml","yaml","yml","sql","sh"].includes(x);
-    if (!ok) { plain("assistant", "Unsupported file type: " + f.name, true); continue; }
+    const isImage = f.type.startsWith("image/");
+    const isWorkbook = x === "xlsx";
+    const isText = ["txt","md","csv","json","html","htm","css","js","ts","jsx","tsx","py","java","c","cpp","h","xml","yaml","yml","sql","sh"].includes(x);
+
+    if (!isImage && !isWorkbook && !isText) {
+      plain("assistant", currentLang === "fa"
+        ? "این نوع فایل پشتیبانی نمی‌شود: " + f.name + "؛ فقط تصویر، Excel و فایل‌های متنی قابل ارسال هستند."
+        : "This file type is not supported: " + f.name + ". Attach an image, Excel workbook, or text/code file.", true);
+      continue;
+    }
+    if (isImage && f.size > MAX_IMAGE) {
+      plain("assistant", currentLang === "fa" ? "حجم هر تصویر باید حداکثر ۵ مگابایت باشد." : "Each image must be 5 MB or smaller.", true);
+      continue;
+    }
+    if (!isImage && f.size > MAX) {
+      plain("assistant", currentLang === "fa" ? "حجم هر فایل باید حداکثر ۸ مگابایت باشد." : "Each file must be 8 MB or smaller.", true);
+      continue;
+    }
+    if (files.length >= 4) {
+      plain("assistant", currentLang === "fa" ? "حداکثر ۴ فایل را می‌توانی هم‌زمان پیوست کنی." : "You can attach up to 4 files at a time.", true);
+      break;
+    }
+    if (isImage && files.filter(v => v.type.startsWith("image/")).length >= 3) {
+      plain("assistant", currentLang === "fa" ? "حداکثر ۳ تصویر در هر درخواست پشتیبانی می‌شود." : "You can attach up to 3 images per request.", true);
+      continue;
+    }
+    if (files.some(v => v.name.toLowerCase().endsWith(".xlsx")) && isWorkbook) {
+      plain("assistant", currentLang === "fa" ? "در هر درخواست فقط یک فایل Excel بفرست." : "Please attach only one Excel workbook per request.", true);
+      continue;
+    }
     if (files.reduce((a, v) => a + v.size, 0) + f.size > 10 * 1024 * 1024) {
-      plain("assistant", "The total attachment size must not exceed 10 MB.", true); break;
+      plain("assistant", currentLang === "fa" ? "مجموع حجم فایل‌ها نباید بیشتر از ۱۰ مگابایت باشد." : "The total attachment size must not exceed 10 MB.", true);
+      break;
     }
     files.push(f);
   }
@@ -659,9 +686,11 @@ async function prepare(fs, q) {
       await workbook.xlsx.load(await f.arrayBuffer());
       workbookSnapshot = await snapshotWorkbook(workbook, f.name);
       texts.push("\n\n--- Excel workbook: " + f.name + " (" + workbook.worksheets.length + " sheets) ---\nThe attached workbook is available to the assistant's Excel tools. Follow the user's instruction and inspect the relevant sheet/range before editing.\n--- End workbook description ---");
-    } else if (f.type.startsWith("image/") || f.type === "application/pdf" || f.type.startsWith("audio/") || f.type.startsWith("video/")) {
-      attachments.push({name:f.name,mimeType:f.type || "application/octet-stream",data:await b64(f)});
+    } else if (f.type.startsWith("image/")) {
+      attachments.push({name:f.name,mimeType:f.type || "image/jpeg",data:await b64(f)});
     } else {
+      const supportedText = ["txt","md","csv","json","html","htm","css","js","ts","jsx","tsx","py","java","c","cpp","h","xml","yaml","yml","sql","sh"].includes(ext);
+      if (!supportedText) throw Error(currentLang === "fa" ? "این نوع فایل پشتیبانی نمی‌شود: " + f.name : "Unsupported file type: " + f.name);
       texts.push("\n\n--- File " + f.name + " ---\n" + (await f.text()).slice(0,50000) + "\n--- End file ---");
     }
   }
@@ -796,19 +825,15 @@ $("aiInput").onkeydown = e => {
   if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
 };
 
-$("aiMakeImage").onclick = () => {
-  plain("assistant", currentLang === "fa"
-    ? "قابلیت ساخت تصویر در این اتصال Groq فعال نشده است؛ اما می‌توانی فایل اکسل و فایل‌های متنی را بررسی و ویرایش کنی."
-    : "Image generation is not enabled in this Groq connection. You can still analyze and edit Excel workbooks and text files.");
-};
+$("aiMakeImage").onclick = () => $("aiFileInput").click();
 $("aiFileHelp").onclick = () => plain("assistant", tr("fileHelp"));
 
 const translations = {
 en:{
-subtitle:"A calm space to think, create and explore.",chat:"Your AI assistant",status:"Ready to help with ideas, files and code",newChat:"＋ New chat",placeholder:"Message...",attach:"＋ Attach file",image:"✧ Generate image",file:"↓ Create a file",foot:"Your conversations are saved in this browser.",send:"Send message",welcome:"What can I help you create today?",welcomeSub:"Ask anything, or attach a file to get started.",copy:"Copy code",copied:"Copied ✓",copyFail:"Copy failed",download:"Download",downloadImage:"Download image",thinking:"Thinking through your message and files...",imageWait:"Creating your image. This may take a moment...",fileHelp:"Attach an .xlsx workbook and ask the assistant to analyze, clean, sort, or edit it. The edited workbook will be downloaded. To create a code file, try: “Build a single-page HTML website” or “Write a Python script”. When the answer includes a code block, use Copy code or Download. You can specify a filename, for example: index.html.",sidebarTitle:"Your chats",noChats:"No conversations yet.",rename:"Rename",delete:"Delete",renamePrompt:"Enter a new name for this chat:",deleteConfirm:"Delete “{name}”? This cannot be undone.",imagePromptFirst:"Describe the image first, then select Generate image."
+subtitle:"A calm space to think, create and explore.",chat:"Your AI assistant",status:"Ready to help with ideas, files and code",newChat:"＋ New chat",placeholder:"Message...",attach:"＋ Attach file",image:"✧ Analyze image",file:"↓ Create a file",foot:"Chat history is saved in this browser. Images, Excel and text/code files are supported.",send:"Send message",welcome:"What can I help you create today?",welcomeSub:"Ask anything, or attach a file to get started.",copy:"Copy code",copied:"Copied ✓",copyFail:"Copy failed",download:"Download",downloadImage:"Download image",thinking:"Thinking through your message and files...",imageWait:"Creating your image. This may take a moment...",fileHelp:"Attach an .xlsx workbook and ask the assistant to analyze, clean, sort, or edit it. The edited workbook will be downloaded. Images can be analyzed, and text/code files can be reviewed. PDF, audio, video, and image generation are not supported by this connection. To create a code file, try: “Build a single-page HTML website” or “Write a Python script”. When the answer includes a code block, use Copy code or Download. You can specify a filename, for example: index.html.",sidebarTitle:"Your chats",noChats:"No conversations yet.",rename:"Rename",delete:"Delete",renamePrompt:"Enter a new name for this chat:",deleteConfirm:"Delete “{name}”? This cannot be undone.",imagePromptFirst:"Describe the image first, then select Generate image."
 },
 fa:{
-subtitle:"فضایی هوشمند برای فکر کردن، ساختن و کشف ایده‌ها.",chat:"دستیار هوشمند شما",status:"آماده کمک در ایده‌ها، فایل‌ها و کدنویسی",newChat:"＋ گفت‌وگوی جدید",placeholder:"پیامت را بنویس...",attach:"＋ پیوست فایل",image:"✧ ساخت تصویر",file:"↓ ساخت فایل",foot:"گفتگوهای شما در همین مرورگر ذخیره می‌شوند.",send:"ارسال پیام",welcome:"امروز چه چیزی می‌توانم برایت بسازم؟",welcomeSub:"هر سؤالی داری بپرس یا برای شروع فایلی پیوست کن.",copy:"کپی کد",copied:"کپی شد ✓",copyFail:"کپی ناموفق",download:"دانلود",downloadImage:"دانلود تصویر",thinking:"در حال بررسی پیام و فایل‌ها...",imageWait:"در حال ساخت تصویر؛ ممکن است کمی زمان ببرد...",fileHelp:"یک فایل .xlsx پیوست کن و از دستیار بخواه آن را تحلیل، مرتب، پاک‌سازی یا ویرایش کند؛ فایل اصلاح‌شده برای دانلود آماده می‌شود. برای ساخت فایل کدنویسی مثلاً بگو: «یک وب‌سایت تک‌صفحه‌ای HTML بساز» یا «یک برنامه پایتون بنویس». برای دریافت فایل از دکمه‌های کپی یا دانلود استفاده کن. می‌توانی نام فایل را هم مشخص کنی؛ مثل index.html.",sidebarTitle:"گفتگوهای من",noChats:"هنوز گفتگویی وجود ندارد.",rename:"تغییر نام",delete:"حذف",renamePrompt:"نام جدید این گفتگو را وارد کن:",deleteConfirm:"گفتگوی «{name}» حذف شود؟ این کار قابل بازگشت نیست.",imagePromptFirst:"اول توضیح تصویر را بنویس و بعد روی ساخت تصویر بزن."
+subtitle:"فضایی هوشمند برای فکر کردن، ساختن و کشف ایده‌ها.",chat:"دستیار هوشمند شما",status:"آماده کمک در ایده‌ها، فایل‌ها و کدنویسی",newChat:"＋ گفت‌وگوی جدید",placeholder:"پیامت را بنویس...",attach:"＋ پیوست فایل",image:"✧ تحلیل تصویر",file:"↓ ساخت فایل",foot:"گفتگوها در همین مرورگر ذخیره می‌شوند؛ تصویر، Excel و فایل‌های متنی پشتیبانی می‌شوند.",send:"ارسال پیام",welcome:"امروز چه چیزی می‌توانم برایت بسازم؟",welcomeSub:"هر سؤالی داری بپرس یا برای شروع فایلی پیوست کن.",copy:"کپی کد",copied:"کپی شد ✓",copyFail:"کپی ناموفق",download:"دانلود",downloadImage:"دانلود تصویر",thinking:"در حال بررسی پیام و فایل‌ها...",imageWait:"در حال ساخت تصویر؛ ممکن است کمی زمان ببرد...",fileHelp:"یک فایل .xlsx پیوست کن و از دستیار بخواه آن را تحلیل، مرتب، پاک‌سازی یا ویرایش کند؛ فایل اصلاح‌شده برای دانلود آماده می‌شود. تصویرها قابل تحلیل هستند و فایل‌های متنی و کدنویسی هم بررسی می‌شوند. در این اتصال، PDF، صوت، ویدئو و ساخت تصویر پشتیبانی نمی‌شوند. برای ساخت فایل کدنویسی مثلاً بگو: «یک وب‌سایت تک‌صفحه‌ای HTML بساز» یا «یک برنامه پایتون بنویس». برای دریافت فایل از دکمه‌های کپی یا دانلود استفاده کن. می‌توانی نام فایل را هم مشخص کنی؛ مثل index.html.",sidebarTitle:"گفتگوهای من",noChats:"هنوز گفتگویی وجود ندارد.",rename:"تغییر نام",delete:"حذف",renamePrompt:"نام جدید این گفتگو را وارد کن:",deleteConfirm:"گفتگوی «{name}» حذف شود؟ این کار قابل بازگشت نیست.",imagePromptFirst:"اول توضیح تصویر را بنویس و بعد روی ساخت تصویر بزن."
 }
 };
 function tr(k) { return translations[currentLang][k] || translations.en[k] || k; }
