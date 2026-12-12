@@ -253,12 +253,13 @@ body{
 <div id="aiMessages" class="ai-messages" aria-live="polite"><div class="ai-welcome"><span>✦</span><h2>What can I help you create today?</h2><p>Ask anything, or attach a file to get started.</p></div></div>
 <div id="aiAttachmentList" class="ai-attachment-list"></div>
 <div class="ai-composer"><textarea id="aiInput" rows="1" maxlength="6000" placeholder="Message..." aria-label="Message"></textarea><button id="aiSend" class="ai-send" type="button" aria-label="Send message">➤</button></div>
-<div class="ai-tools"><input id="aiFileInput" type="file" hidden multiple accept="image/*,application/pdf,audio/*,video/*,.pdf,.txt,.md,.csv,.json,.html,.htm,.css,.js,.ts,.jsx,.tsx,.py,.java,.c,.cpp,.h,.xml,.yaml,.yml,.sql,.sh"><button type="button" id="aiAttach" class="tool-btn">＋ Attach file</button><button type="button" id="aiMakeImage" class="tool-btn">✧ Generate image</button><button type="button" id="aiFileHelp" class="tool-btn">↓ Create a file</button></div>
+<div class="ai-tools"><input id="aiFileInput" type="file" hidden multiple accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,image/*,application/pdf,audio/*,video/*,.pdf,.txt,.md,.csv,.json,.html,.htm,.css,.js,.ts,.jsx,.tsx,.py,.java,.c,.cpp,.h,.xml,.yaml,.yml,.sql,.sh"><button type="button" id="aiAttach" class="tool-btn">＋ Attach file</button><button type="button" id="aiMakeImage" class="tool-btn">✧ Generate image</button><button type="button" id="aiFileHelp" class="tool-btn">↓ Create a file</button></div>
 <div id="aiFootnote" class="ai-footnote">Attachments are processed for your request. Text chat history is saved in this browser.</div>
 </div>
 </div>
 </section>
 
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <script>
 "use strict";
 
@@ -267,7 +268,7 @@ const API = "https://billowing-bar-f8e3.fndsiufods765467890.workers.dev";
 const HKEY = "mgtube_ai_history_v1";
 const CKEY = "mgtube_ai_chats_v2";
 const MAX = 8 * 1024 * 1024;
-const CHAT_TIMEOUT_MS = 150000;
+const CHAT_TIMEOUT_MS = 90000;
 
 let chats = [];
 let activeChatId = null;
@@ -580,7 +581,7 @@ function buildChatMessages(items, latestQuestion) {
     if (previous && previous.role === role) previous.parts[0].text += "\n\n" + content;
     else normalized.push({role, parts:[{text:content}]});
   }
-  const recent = normalized.slice(-24);
+  const recent = normalized.slice(-8);
   while (recent.length && recent[0].role !== "user") recent.shift();
   while (recent.length && recent[recent.length - 1].role !== "user") recent.pop();
   return recent;
@@ -597,7 +598,7 @@ $("aiFileInput").onchange = e => {
     if (f.size > MAX) { plain("assistant", "Each file must be 8 MB or smaller.", true); continue; }
     if (files.length >= 4) { plain("assistant", "You can attach up to 4 files at a time.", true); break; }
     const x = f.name.split(".").pop().toLowerCase();
-    const ok = f.type.startsWith("image/") || f.type === "application/pdf" || f.type.startsWith("audio/") || f.type.startsWith("video/") ||
+    const ok = x === "xlsx" || f.type.startsWith("image/") || f.type === "application/pdf" || f.type.startsWith("audio/") || f.type.startsWith("video/") ||
       ["txt","md","csv","json","html","htm","css","js","ts","jsx","tsx","py","java","c","cpp","h","xml","yaml","yml","sql","sh"].includes(x);
     if (!ok) { plain("assistant", "Unsupported file type: " + f.name, true); continue; }
     if (files.reduce((a, v) => a + v.size, 0) + f.size > 10 * 1024 * 1024) {
@@ -615,16 +616,95 @@ function b64(file) {
     r.readAsDataURL(file);
   });
 }
+function excelCellValue(cell) {
+  const value = cell.value;
+  if (value == null) return null;
+  if (value instanceof Date) return value.toISOString();
+  if (value && typeof value === "object") {
+    if (typeof value.formula === "string") return {formula:value.formula, result:value.result ?? null};
+    if (Array.isArray(value.richText)) return value.richText.map(x => x.text || "").join("");
+    if (typeof value.text === "string") return value.text;
+    if (value.hyperlink) return {text:value.text || value.hyperlink, hyperlink:value.hyperlink};
+    return cell.text || JSON.stringify(value).slice(0,1000);
+  }
+  return typeof value === "string" ? value.slice(0,2000) : value;
+}
+async function snapshotWorkbook(workbook, fileName) {
+  const sheets = [];
+  let totalCells = 0;
+  workbook.eachSheet(sheet => {
+    const rowCount = Math.min(sheet.rowCount || 0, 10000);
+    const columnCount = Math.min(sheet.columnCount || 0, 200);
+    totalCells += rowCount * columnCount;
+    if (totalCells > 250000) throw Error(currentLang === "fa" ? "این فایل اکسل بیش از حد بزرگ است؛ لطفاً نسخه کوچک‌تری ارسال کن." : "This workbook is too large to process. Please upload a smaller copy.");
+    const rows = [];
+    for (let r=1; r<=rowCount; r++) {
+      const row = [];
+      for (let c=1; c<=columnCount; c++) row.push(excelCellValue(sheet.getCell(r,c)));
+      rows.push(row);
+    }
+    sheets.push({name:sheet.name,rowCount,columnCount,rows});
+  });
+  return {fileName, sheets};
+}
 async function prepare(fs, q) {
   const attachments = [], texts = [];
+  let workbook = null, workbookSnapshot = null;
   for (const f of fs) {
-    if (f.type.startsWith("image/") || f.type === "application/pdf" || f.type.startsWith("audio/") || f.type.startsWith("video/")) {
-      attachments.push({name:f.name, mimeType:f.type || "application/pdf", data:await b64(f)});
+    const ext = f.name.split(".").pop().toLowerCase();
+    if (ext === "xlsx") {
+      if (workbook) throw Error(currentLang === "fa" ? "در هر درخواست فقط یک فایل اکسل بفرست." : "Please attach only one Excel workbook per request.");
+      if (!window.ExcelJS) throw Error("Excel support could not load. Refresh the page and try again.");
+      workbook = new ExcelJS.Workbook();
+      await workbook.xlsx.load(await f.arrayBuffer());
+      workbookSnapshot = await snapshotWorkbook(workbook, f.name);
+      texts.push("\n\n--- Excel workbook: " + f.name + " (" + workbook.worksheets.length + " sheets) ---\nThe attached workbook is available to the assistant's Excel tools. Follow the user's instruction and inspect the relevant sheet/range before editing.\n--- End workbook description ---");
+    } else if (f.type.startsWith("image/") || f.type === "application/pdf" || f.type.startsWith("audio/") || f.type.startsWith("video/")) {
+      attachments.push({name:f.name,mimeType:f.type || "application/octet-stream",data:await b64(f)});
     } else {
-      texts.push("\n\n--- فایل " + f.name + " ---\n" + (await f.text()).slice(0, 50000) + "\n--- پایان فایل ---");
+      texts.push("\n\n--- File " + f.name + " ---\n" + (await f.text()).slice(0,50000) + "\n--- End file ---");
     }
   }
-  return {attachments, question:q + texts.join("")};
+  return {attachments, question:q + texts.join(""), workbook, workbookSnapshot};
+}
+function excelApplyOperations(workbook, operations) {
+  for (const op of operations || []) {
+    const sheet = op.sheet ? workbook.getWorksheet(op.sheet) : null;
+    if (op.type === "add_sheet") {
+      const added = workbook.addWorksheet(op.name);
+      (op.rows || []).forEach(row => added.addRow(row));
+    } else if (op.type === "rename_sheet" && sheet) {
+      sheet.name = op.newName;
+    } else if (op.type === "set_cells" && sheet) {
+      for (const update of op.updates || []) {
+        if (typeof update.formula === "string") sheet.getCell(update.cell).value = {formula:update.formula};
+        else sheet.getCell(update.cell).value = update.value;
+      }
+    } else if (op.type === "append_rows" && sheet) {
+      (op.rows || []).forEach(row => sheet.addRow(row));
+    } else if (op.type === "delete_rows" && sheet) {
+      sheet.spliceRows(op.startRow, op.count);
+    } else if (op.type === "sort_rows" && sheet) {
+      const {startRow,endRow,startColumn,endColumn,sortedRows,hasHeader} = op;
+      const first = startRow + (hasHeader ? 1 : 0);
+      for (let i=0; i<(sortedRows || []).length; i++) {
+        for (let j=0; j<(sortedRows[i] || []).length; j++) sheet.getCell(first+i,startColumn+j).value = sortedRows[i][j];
+      }
+    }
+  }
+}
+async function workbookDownloadLink(workbook, fileName, parentNode) {
+  const buffer = await workbook.xlsx.writeBuffer();
+  const blob = new Blob([buffer], {type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = (fileName || "workbook.xlsx").replace(/\.xlsx$/i, "") + "-edited.xlsx";
+  a.textContent = currentLang === "fa" ? "⬇ دانلود فایل اکسل ویرایش‌شده" : "⬇ Download edited Excel file";
+  a.style.cssText = "display:inline-block;margin-top:12px;padding:10px 14px;border-radius:10px;background:#5147a8;color:#fff;text-decoration:none;font-weight:600";
+  parentNode.appendChild(a);
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 120000);
 }
 async function fetchJsonWithTimeout(url, options, timeoutMs) {
   const controller = new AbortController();
@@ -669,7 +749,7 @@ async function send() {
     const r = await fetchJsonWithTimeout(API + "/chat", {
       method:"POST",
       headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({messages:msgs, attachments:p.attachments})
+      body:JSON.stringify({messages:msgs, attachments:p.attachments, workbook:p.workbookSnapshot})
     }, CHAT_TIMEOUT_MS);
 
     const d = await r.json().catch(() => ({}));
@@ -679,6 +759,10 @@ async function send() {
     history.push({role:"assistant", content:d.reply});
     save();
     const answerNode = assistant(d.reply);
+    if (p.workbook && Array.isArray(d.workbookOps) && d.workbookOps.length) {
+      excelApplyOperations(p.workbook, d.workbookOps);
+      await workbookDownloadLink(p.workbook, fs.find(f => f.name.toLowerCase().endsWith(".xlsx"))?.name || "workbook.xlsx", answerNode);
+    }
     if (Array.isArray(d.sources) && d.sources.length) {
       const sourceBox = document.createElement("div");
       sourceBox.className = "ai-image-note";
@@ -714,17 +798,17 @@ $("aiInput").onkeydown = e => {
 
 $("aiMakeImage").onclick = () => {
   plain("assistant", currentLang === "fa"
-    ? "ساخت تصویر در مدل Gemini 3.8 Flash و سطح رایگان این API فعال نیست؛ اما می‌توانی تصویر موجود را با دکمه پیوست فایل برای تحلیل ارسال کنی."
-    : "Image generation is not available in Gemini 3.8 Flash on the free API tier. You can still attach an existing image for analysis.");
+    ? "قابلیت ساخت تصویر در این اتصال Groq فعال نشده است؛ اما می‌توانی فایل اکسل و فایل‌های متنی را بررسی و ویرایش کنی."
+    : "Image generation is not enabled in this Groq connection. You can still analyze and edit Excel workbooks and text files.");
 };
 $("aiFileHelp").onclick = () => plain("assistant", tr("fileHelp"));
 
 const translations = {
 en:{
-subtitle:"A calm space to think, create and explore.",chat:"Your AI assistant",status:"Ready to help with ideas, files and code",newChat:"＋ New chat",placeholder:"Message...",attach:"＋ Attach file",image:"✧ Generate image",file:"↓ Create a file",foot:"Your conversations are saved in this browser.",send:"Send message",welcome:"What can I help you create today?",welcomeSub:"Ask anything, or attach a file to get started.",copy:"Copy code",copied:"Copied ✓",copyFail:"Copy failed",download:"Download",downloadImage:"Download image",thinking:"Thinking through your message and files...",imageWait:"Creating your image. This may take a moment...",fileHelp:"To create a file, try: “Build a single-page HTML website” or “Write a Python script”. When the answer includes a code block, use Copy code or Download. You can specify a filename, for example: index.html.",sidebarTitle:"Your chats",noChats:"No conversations yet.",rename:"Rename",delete:"Delete",renamePrompt:"Enter a new name for this chat:",deleteConfirm:"Delete “{name}”? This cannot be undone.",imagePromptFirst:"Describe the image first, then select Generate image."
+subtitle:"A calm space to think, create and explore.",chat:"Your AI assistant",status:"Ready to help with ideas, files and code",newChat:"＋ New chat",placeholder:"Message...",attach:"＋ Attach file",image:"✧ Generate image",file:"↓ Create a file",foot:"Your conversations are saved in this browser.",send:"Send message",welcome:"What can I help you create today?",welcomeSub:"Ask anything, or attach a file to get started.",copy:"Copy code",copied:"Copied ✓",copyFail:"Copy failed",download:"Download",downloadImage:"Download image",thinking:"Thinking through your message and files...",imageWait:"Creating your image. This may take a moment...",fileHelp:"Attach an .xlsx workbook and ask the assistant to analyze, clean, sort, or edit it. The edited workbook will be downloaded. To create a code file, try: “Build a single-page HTML website” or “Write a Python script”. When the answer includes a code block, use Copy code or Download. You can specify a filename, for example: index.html.",sidebarTitle:"Your chats",noChats:"No conversations yet.",rename:"Rename",delete:"Delete",renamePrompt:"Enter a new name for this chat:",deleteConfirm:"Delete “{name}”? This cannot be undone.",imagePromptFirst:"Describe the image first, then select Generate image."
 },
 fa:{
-subtitle:"فضایی هوشمند برای فکر کردن، ساختن و کشف ایده‌ها.",chat:"دستیار هوشمند شما",status:"آماده کمک در ایده‌ها، فایل‌ها و کدنویسی",newChat:"＋ گفت‌وگوی جدید",placeholder:"پیامت را بنویس...",attach:"＋ پیوست فایل",image:"✧ ساخت تصویر",file:"↓ ساخت فایل",foot:"گفتگوهای شما در همین مرورگر ذخیره می‌شوند.",send:"ارسال پیام",welcome:"امروز چه چیزی می‌توانم برایت بسازم؟",welcomeSub:"هر سؤالی داری بپرس یا برای شروع فایلی پیوست کن.",copy:"کپی کد",copied:"کپی شد ✓",copyFail:"کپی ناموفق",download:"دانلود",downloadImage:"دانلود تصویر",thinking:"در حال بررسی پیام و فایل‌ها...",imageWait:"در حال ساخت تصویر؛ ممکن است کمی زمان ببرد...",fileHelp:"برای ساخت فایل مثلاً بگو: «یک وب‌سایت تک‌صفحه‌ای HTML بساز» یا «یک برنامه پایتون بنویس». برای دریافت فایل از دکمه‌های کپی یا دانلود استفاده کن. می‌توانی نام فایل را هم مشخص کنی؛ مثل index.html.",sidebarTitle:"گفتگوهای من",noChats:"هنوز گفتگویی وجود ندارد.",rename:"تغییر نام",delete:"حذف",renamePrompt:"نام جدید این گفتگو را وارد کن:",deleteConfirm:"گفتگوی «{name}» حذف شود؟ این کار قابل بازگشت نیست.",imagePromptFirst:"اول توضیح تصویر را بنویس و بعد روی ساخت تصویر بزن."
+subtitle:"فضایی هوشمند برای فکر کردن، ساختن و کشف ایده‌ها.",chat:"دستیار هوشمند شما",status:"آماده کمک در ایده‌ها، فایل‌ها و کدنویسی",newChat:"＋ گفت‌وگوی جدید",placeholder:"پیامت را بنویس...",attach:"＋ پیوست فایل",image:"✧ ساخت تصویر",file:"↓ ساخت فایل",foot:"گفتگوهای شما در همین مرورگر ذخیره می‌شوند.",send:"ارسال پیام",welcome:"امروز چه چیزی می‌توانم برایت بسازم؟",welcomeSub:"هر سؤالی داری بپرس یا برای شروع فایلی پیوست کن.",copy:"کپی کد",copied:"کپی شد ✓",copyFail:"کپی ناموفق",download:"دانلود",downloadImage:"دانلود تصویر",thinking:"در حال بررسی پیام و فایل‌ها...",imageWait:"در حال ساخت تصویر؛ ممکن است کمی زمان ببرد...",fileHelp:"یک فایل .xlsx پیوست کن و از دستیار بخواه آن را تحلیل، مرتب، پاک‌سازی یا ویرایش کند؛ فایل اصلاح‌شده برای دانلود آماده می‌شود. برای ساخت فایل کدنویسی مثلاً بگو: «یک وب‌سایت تک‌صفحه‌ای HTML بساز» یا «یک برنامه پایتون بنویس». برای دریافت فایل از دکمه‌های کپی یا دانلود استفاده کن. می‌توانی نام فایل را هم مشخص کنی؛ مثل index.html.",sidebarTitle:"گفتگوهای من",noChats:"هنوز گفتگویی وجود ندارد.",rename:"تغییر نام",delete:"حذف",renamePrompt:"نام جدید این گفتگو را وارد کن:",deleteConfirm:"گفتگوی «{name}» حذف شود؟ این کار قابل بازگشت نیست.",imagePromptFirst:"اول توضیح تصویر را بنویس و بعد روی ساخت تصویر بزن."
 }
 };
 function tr(k) { return translations[currentLang][k] || translations.en[k] || k; }
